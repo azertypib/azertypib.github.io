@@ -199,6 +199,9 @@ html{touch-action:manipulation}
 .repenc{margin-top:16px;border-radius:14px;border:1px solid #1d4a75;background:color-mix(in srgb,#0d2a47 70%,transparent);padding:10px 14px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;max-width:340px;font-variant-numeric:tabular-nums}
 .repenc .rv{width:30px;height:30px;flex:none;color:#8ec3ef}.repenc .rv svg{width:100%;height:100%}.repenc b{font-size:14px;display:block;white-space:nowrap}.repenc small{color:var(--muted);font-size:12px;white-space:nowrap}
 .repenc .t2{margin-left:auto;font-weight:800;font-size:15px;white-space:nowrap}.repenc .t2 em{font-style:normal;font-size:11px;opacity:.7;margin:0 3px 0 1px}
+.vise{opacity:1!important;z-index:6;box-shadow:0 0 0 3px #2e86d4,0 0 0 6px color-mix(in srgb,#2e86d4 35%,transparent),0 6px 20px rgba(46,134,212,.45)!important;animation:vise 1.6s ease-in-out infinite}
+@keyframes vise{50%{box-shadow:0 0 0 3px #2e86d4,0 0 0 9px color-mix(in srgb,#2e86d4 18%,transparent),0 6px 20px rgba(46,134,212,.3)}}
+@media (prefers-reduced-motion:reduce){.vise{animation:none}}
 @keyframes flocon{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx),34px) rotate(calc(var(--rot) / 2))}100%{transform:translate(calc(var(--dx) * -.4),72px) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){ .chrono .flocons i{animation:none;top:var(--y0)} }
 .chrono{position:relative;margin-top:10px;height:46px;border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#0d2a47;color:#fff;border:1px solid #1d4a75;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
@@ -505,7 +508,7 @@ function events(){
   return DATA.events[tp].map(e=>({...e, s:new Date(e.start), e:new Date(e.end), key:e.code+"|"+e.start, name:DATA.names?.[e.code]||""}));
 }
 // Pages garde la page 10 min en cache : on compare avec la version en ligne et on recharge si elle a change.
-const APP_V = "2026-11-27f";
+const APP_V = "2026-11-29a";
 async function checkUpdate(){
   try{
     const t = await (await fetch(location.pathname+"?check="+Date.now(), {cache:"no-store"})).text();
@@ -673,7 +676,7 @@ function weekGrid(week, wk, nDays, h0, h1, H){
     h+=`<div class="col ${dayDone(d)?"done":""}" style="height:${(h1-h0)*H}px">`;
     wk.filter(e=>sameDay(e.s,d)).forEach(e=>{
       const y=top(e.s), hg=top(e.e)-y-2;
-      h+=`<div class="ev ${e.type==="DS"?"exam":""}${e.e<=now?" past":""}" style="top:${y+1}px;height:${hg}px;${colors(e.code)}" onclick="openSheet('${esc(e.key)}')">
+      h+=`<div class="ev ${e.type==="DS"?"exam":""}${e.e<=now?" past":""}${e.key===vise?" vise":""}" style="top:${y+1}px;height:${hg}px;${colors(e.code)}" onclick="openSheet('${esc(e.key)}')">
         ${hg>48?`<div class="tm">${fmtH(e.s)}<span class="te"> – ${fmtH(e.e)}</span></div>`:""}<div class="t">${esc(e.code)}</div><div class="r">${esc((e.room||"").split(/[,/]/)[0].trim())}</div>
         ${hg>70?`<div class="x">${esc(typeLbl(e.type))}${e.prof?" · "+esc(e.prof):""}</div>`:""}
         ${noteBadge(e.key)}${hwBadge(e.key)}</div>`;
@@ -796,7 +799,7 @@ function dayList(d, de, Hc, B, L){
     // avant une récré, la carte descend jusqu'à 8 px de la suivante (écart visible 10 px) ; l'heure de début de chaque carte reste exacte
     const bot = nx && e.e>=end && kind(end,nx.s)==="recre" ? Y(nx.s)-8 : Y(e.e)-2;
     const y=Y(e.s)+2, hh=Math.max(18, bot-y), sz=hh<50?"s1":hh<70?"s2":"";      // cours courts : carte compacte
-    full+=`<div class="dc ${sz}${e.e<=now?" past":""}" style="top:${y}px;height:${hh}px;${colors(e.code)}" onclick="openSheet('${esc(e.key)}')">
+    full+=`<div class="dc ${sz}${e.e<=now?" past":""}${e.key===vise?" vise":""}" style="top:${y}px;height:${hh}px;${colors(e.code)}" onclick="openSheet('${esc(e.key)}')">
         <div class="tm">${fmtH(e.s)}${sz==="s1"?"":` – ${fmtH(e.e)}`}</div><div class="rm">${esc((e.room||"").split(/[,/]/)[0].trim())}</div>
         <div class="cd">${esc(e.code)}${e.type?`<span class="badge">${esc(typeLbl(e.type))}</span>`:""}</div>
         <div class="nm">${esc(e.name)}${e.prof?` · ${esc(e.prof)}`:""}</div>${noteBadge(e.key)}${hwBadge(e.key)}</div>`;
@@ -844,7 +847,7 @@ function heuresSemaine(all){
 }
 const hFmt = h => (Math.round(h*2)/2).toString().replace(".",",")+" h";
 function renderTiles(all){
-  const live=hwLive(), todo=live.filter(h=>!done[h.id]), soir=new Date().getHours()>=18;
+  const live=hwLive(), todo=live.filter(h=>!done[h.id] && new Date(h.due) > new Date()), soir=new Date().getHours()>=18;
   const demain=todo.filter(h=>dayDiff(h.due)===1).length;
   const ev=evalsAVenir(all)[0], tot=heuresSemaine(all).reduce((a,x)=>a+x[1],0);
   const tile=(c,ico,t,sub,num,fn,wide)=>`<button class="tl${wide?" wide":""}" onclick="${fn}" style="--tc:${c}"><span class="ico">${svg(ico)}</span><b>${t}</b><span class="st">${esc(sub)}</span><span class="num">${esc(num)}</span></button>`;
@@ -860,12 +863,12 @@ function sheetOpen(h, fin){ sheetKey=null; annOpen=true; $("sheet").innerHTML=`<
 function hwCoche(id, v){ if(v) done[id]=true; else delete done[id]; store.set("done", done); render(); openHwList(); }
 function openHwList(t){
   if(t) hwTabL=t;
-  const live=hwLive().slice().sort((a,b)=>new Date(a.due)-new Date(b.due)), todo=live.filter(h=>!done[h.id]), fin=live.filter(h=>done[h.id]);
+  const live=hwLive().slice().sort((a,b)=>new Date(a.due)-new Date(b.due)), todo=live.filter(h=>!done[h.id] && new Date(h.due) > new Date()), fin=live.filter(h=>done[h.id]);
   const l = hwTabL==="todo" ? todo : fin;
   let h=`<h3>Devoirs</h3><div class="sseg"><button class="${hwTabL==="todo"?"on":""}" onclick="openHwList('todo')">À faire (${todo.length})</button><button class="${hwTabL==="done"?"on":""}" onclick="openHwList('done')">Faits (${fin.length})</button></div>`;
   if(!l.length) h+=`<div class="empty">${hwTabL==="todo"?"Rien à faire. Touche un cours pour ajouter un devoir.":"Aucun devoir coché pour l'instant."}</div>`;
   l.forEach(x=>{ h+=`<div class="hwl${done[x.id]?" fait":""}" style="${colors(x.code)}"><input type="checkbox" class="ck" ${done[x.id]?"checked":""} onclick="hwCoche(${x.id}, this.checked)" aria-label="Fait">
-    <div class="tx" onclick="closeSheet(); jumpTo('${esc(x.ckey)}')"><b>${esc(x.code)}</b><p>${esc(x.texte)}</p></div><span class="when">${esc(whenLbl(x.due))}</span></div>`; });
+    <div class="tx" onclick="closeSheet(); allerA('${esc(x.ckey)}')"><b>${esc(x.code)}</b><p>${esc(x.texte)}</p></div><span class="when">${esc(whenLbl(x.due))}</span></div>`; });
   sheetOpen(h);
 }
 function openEvals(){
@@ -1182,7 +1185,8 @@ function renderChatList(toBottom){
 async function sendChat(){
   if(!canWrite()) return;
   const crea = estCreateur();
-  const pseudo = crea ? "Créateur" : clean($("chatwho").value.trim(), "pseudo") || null;
+  let pseudo = crea ? "Créateur" : clean($("chatwho").value.trim(), "pseudo") || null;
+  if(!crea && sonneVulgaire(pseudo)){ toast("Ce prénom n'est pas accepté : message envoyé en Anonyme"); report("pseudo", pseudo); pseudo = null; $("chatwho").value = ""; }
   if(!crea) store.set("pseudo", pseudo||"");   // avant le texte : l'alerte au créateur donne le pseudo actuel
   const texte = clean($("chattx").value.trim(), "discussion");
   if(!texte) return;
@@ -1210,6 +1214,13 @@ const BAD_W = new Set(("con cons conne connes pd pds fdp ntm tg ptn nique niquer
 const BAD_P = ["connard","connass","encul","enfoir","putain","merde","merdi","fuck","bitch","couill","bougnoul","pouffias","petass","trouducul"];
 const LEET = {0:"o",1:"i",3:"e",4:"a",5:"s",7:"t","@":"a","$":"s"};
 const isBad = n => BAD_W.has(n) || BAD_P.some(p=>n.startsWith(p));
+function phon(t){ let s = String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[013457@$]/g,c=>LEET[c]).replace(/[^a-z]/g,"");
+  s = s.replace(/ph/g,"f").replace(/qu/g,"k").replace(/ck/g,"k").replace(/ch/g,"X").replace(/c([aoulr])/g,"k$1").replace(/c/g,"s").replace(/q/g,"k")
+       .replace(/y/g,"i").replace(/h/g,"").replace(/X/g,"ch").replace(/eau/g,"o").replace(/au/g,"o").replace(/[ae]i/g,"e");
+  return s.replace(/(.)\1+/g,"$1"); }
+const VULG_RE = /(bite|bital|teub|zob|zizi|zgeg|chibr|kekete|kouil|chate|nike[rz]|niktam|ntm|fdp|^pute|putes?$|puten|salop|enkul|ankul|konar|konas|merd|batar|tapet|gouin|fiot|branl|sukmoi|susmoi|foutr|negr|niga|niger|fuk|shit|bitch|kunt|penis|vagin|porn|sodo|troudu|^pd|pd$|sex)/;
+const sonneVulgaire = t => !!t && (VULG_RE.test(phon(t)) || String(t).split(/[^\p{L}\p{N}@$]+/u).some(w => w && rude(w)));
+console.assert(sonneVulgaire("bitalhair") && sonneVulgaire("Bitalaire") && !sonneVulgaire("Nicolas") && !sonneVulgaire("Chateau") && !sonneVulgaire("Computer"), "pseudos vulgaires");
 function rude(w){
   const n = w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[013457@$]/g,c=>LEET[c]);
   return isBad(n) || isBad(n.replace(/(.)\1{2,}/g,"$1")) || isBad(n.replace(/(.)\1{2,}/g,"$1$1"));   // merdeeee, connnnard
@@ -1424,6 +1435,10 @@ function bindSwipe(){
 // iPhone : on empeche le pincement pour zoomer
 addEventListener("gesturestart", e=>e.preventDefault());
 function setHwTab(t){ hwTab=t; render(); }
+let vise = null;   // cours mis en évidence après avoir touché un devoir
+function allerA(key){ const e = events().find(x=>x.key===key); if(!e){ toast("Ce cours n'est plus dans l'emploi du temps"); return; }
+  week = monday(e.s); dayIdx = (e.s.getDay()+6)%7; vise = key; render();
+  setTimeout(()=>document.querySelector(".vise")?.scrollIntoView({block:"center", behavior:"smooth"}), 60); }
 function jumpTo(key){ const e=events().find(x=>x.key===key); if(!e) return; week=monday(e.s); dayIdx=(e.s.getDay()+6)%7; render(); openSheet(key); }
 async function shareLink(){
   const url=location.href.split("?")[0].split("#")[0];
@@ -1449,6 +1464,7 @@ function facts(e){
   return rows.filter(r=>r[1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 }
 function openSheet(key, keep){
+  if(vise && key===vise){ vise = null; document.querySelectorAll(".vise").forEach(x=>x.classList.remove("vise")); }   // cours touché : plus en évidence
   const e=events().find(x=>x.key===key); if(!e) return;
   sheetKey=key; if(!keep) editing=null;
   const l=hwFor(key);
@@ -1505,7 +1521,7 @@ $("veil").onclick=closeSheet;
 const CPT_SYNC = ["done","annSeen","theme","view","pseudo","charteCpt","notes"];
 let cpt = store.get("cpt", null);
 let cptMail = store.get("cptMail", null);   // {email, ok, actif}
-const membre = () => !!cpt?.jeton && !!cptMail?.email && (cptMail.ok || !cptMail.actif);
+const membre = () => !!cpt?.jeton && !!cptMail?.email && (cptMail.ok || !cptMail.actif) && !cptMail.pseudoRefuse;
 const OBS_MSG = "Mode observateur : crée un compte avec ton e-mail pour participer";                 // {ps, jeton, n (longueur du code), h (empreinte locale, hors ligne), face (id Face ID)}
 let cptVue = sessionStorage.getItem("edt.cptVue"); sessionStorage.removeItem("edt.cptVue");
 let cptPin = "", cptErr = "", cptTimer = null, cptBusy = false, cptPush = 0;
@@ -1562,6 +1578,7 @@ async function cptInscrire(){
   if(!/^[A-Za-z0-9À-ÖØ-öø-ÿ_.-]{3,20}$/.test(ps)){ cptErr = "Pseudo : 3 à 20 caractères (lettres, chiffres, . _ -), sans espace."; return cptMaj(); }
   const em0 = $("cem0").value.trim().toLowerCase();
   if(!MAIL_RE.test(em0)){ cptErr = "Adresse e-mail incorrecte."; return cptMaj(); }
+  if(sonneVulgaire(ps)){ cptErr = "Ce pseudo n'est pas accepté, choisis-en un autre."; return cptMaj(); }
   if(!/^\d{4,6}$/.test(a)){ cptErr = "Le code doit faire 4 à 6 chiffres."; return cptMaj(); }
   if(a!==b){ cptErr = "Les deux codes ne sont pas pareils."; return cptMaj(); }
   let s; try{ s = await rpc("compte_creer", {p_pseudo:ps, p_pin:a}); }catch{ cptErr = "Pas de connexion internet."; return cptMaj(); }
@@ -1614,8 +1631,18 @@ let cptCodeEnvoye = false, cptMailSaisi = "";
 // compte sans e-mail (ou e-mail pas confirmé) : on le demande ; « Plus tard » = observateur jusqu'à la prochaine ouverture
 async function cptMailMaj(){ if(!cptOuvert()) return;
   try{ const s = await rpc("compte_email", {p_jeton:cpt.jeton}); if(!s.ok) return;
-    cptMail = {email:s.email, ok:!!s.email_ok, actif:!!s.mail_actif}; store.set("cptMail", cptMail);
-    if(!membre() && !cptVue && !sessionStorage.getItem("edt.mailPlusTard")){ closeSheet(); cptGo("email"); } }catch{} }
+    cptMail = {email:s.email, ok:!!s.email_ok, actif:!!s.mail_actif, pseudoRefuse:!!s.pseudo_refuse}; store.set("cptMail", cptMail);
+    if(!membre() && !cptVue && !sessionStorage.getItem("edt.mailPlusTard")){ closeSheet(); cptGo(cptMail.pseudoRefuse ? "pseudo" : "email"); } }catch{} }
+async function cptRenommer(){
+  const ps = ($("cpsn")?.value || "").trim();
+  if(!/^[A-Za-z0-9À-ÖØ-öø-ÿ_.-]{3,20}$/.test(ps)){ cptErr = "Pseudo : 3 à 20 caractères (lettres, chiffres, . _ -), sans espace."; return cptMaj(); }
+  if(sonneVulgaire(ps)){ cptErr = "Ce pseudo n'est pas accepté, choisis-en un autre."; return cptMaj(); }
+  try{ const s = await rpc("compte_renommer", {p_jeton:cpt.jeton, p_pseudo:ps});
+    if(!s.ok){ cptErr = s.err==="pris" ? "Ce pseudo est déjà pris, choisis-en un autre." : "Ce pseudo n'est pas accepté, choisis-en un autre."; return cptMaj(); }
+    cpt = {...cpt, ps:s.pseudo}; store.set("cpt", cpt); cptMail = {...cptMail, pseudoRefuse:false}; store.set("cptMail", cptMail);
+    toast("Pseudo changé"); cptGo(null); cptMailMaj();
+  }catch{ cptErr = "Pas de connexion internet."; cptMaj(); }
+}
 async function cptEmail(){
   const em = ($("cem")?.value || "").trim().toLowerCase();
   if(!MAIL_RE.test(em)){ cptErr = MAIL_ERR.format; return cptMaj(); }
@@ -1669,6 +1696,12 @@ function renderCpt(){
     const tick = () => { const s = Math.max(0, Math.ceil(((cptBloque?.fin||0)-Date.now())/1000)); const c = $("ccd"); if(c) c.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if(!s){ clearInterval(cptTimer); cptGo(cpt ? "verrou" : "connexion"); } };
     clearInterval(cptTimer); cptTimer = setInterval(tick, 1000); setTimeout(tick);
   }
+  else if(cptVue==="pseudo") h = `${top}<h1>Change de pseudo</h1><p class="sub">Ton pseudo <b>« ${esc(cpt?.ps||"")} »</b> n'est pas accepté : il n'a pas sa place dans une appli faite pour les étudiants. Choisis-en un autre pour continuer à participer.</p>
+    <label>Nouveau pseudo</label><input id="cpsn" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter') cptRenommer()">
+    <p class="small">C'est aussi avec ce pseudo que tu te connecteras sur un autre appareil.</p>
+    <p class="cerr" id="cerr">${esc(cptErr)}</p>
+    <button class="abtn dark" onclick="cptRenommer()">Valider</button>
+    <button class="alink" onclick="cptPlusTard()">Plus tard : seulement regarder (observateur)</button></div>`;
   else if(cptVue==="email") h = `${top}<h1>Ton adresse e-mail</h1><p class="sub">Pour participer (devoirs, discussion, annonces, notes, notifications), ton compte <b>${esc(cpt?.ps||"")}</b> a besoin d'une adresse e-mail. Elle n'est visible que par le créateur, pour pouvoir te répondre.</p>
     <label>Adresse e-mail</label><input id="cem" type="email" maxlength="200" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(cptMailSaisi || cptMail?.email || "")}" ${cptCodeEnvoye?"readonly":""} onkeydown="if(event.key==='Enter') cptEmail()">
     ${cptCodeEnvoye ? `<label>Code reçu par mail (6 chiffres)</label><input id="ccode" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" onkeydown="if(event.key==='Enter') cptCode()">
