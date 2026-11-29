@@ -508,7 +508,7 @@ function events(){
   return DATA.events[tp].map(e=>({...e, s:new Date(e.start), e:new Date(e.end), key:e.code+"|"+e.start, name:DATA.names?.[e.code]||""}));
 }
 // Pages garde la page 10 min en cache : on compare avec la version en ligne et on recharge si elle a change.
-const APP_V = "2026-11-29a";
+const APP_V = "2026-11-29b";
 async function checkUpdate(){
   try{
     const t = await (await fetch(location.pathname+"?check="+Date.now(), {cache:"no-store"})).text();
@@ -1357,7 +1357,7 @@ function step(n){ const t=$("dtrack"); if(t) slideTo(+t.style.getPropertyValue("
 // toucher le cartouche semaine = choisir une date precise
 function jumpDate(v){ if(!v) return; const d=new Date(v+"T12:00"); week=monday(d); dayIdx=(d.getDay()+6)%7;
   if(dayIdx>5){ week.setDate(week.getDate()+7); dayIdx=0; } if(week<minWeek()) week=minWeek(); render(); }
-function goToday(){ now=new Date(); const d=startDay(); week=monday(d); dayIdx=(d.getDay()+6)%7;
+function goToday(){ vise = null; now=new Date(); const d=startDay(); week=monday(d); dayIdx=(d.getDay()+6)%7;
   if(dayIdx>4){ week.setDate(week.getDate()+7); dayIdx=0; } render(); }
 function setView(v){ view=v; store.set("view",v); render(); }
 // interrupteur : la pastille glisse d'abord (animation), puis on change de vue
@@ -1736,7 +1736,7 @@ async function cptBloc(){
 
 /* ======== tirer vers le bas (tout en haut de la page) = actualiser, sans redemander le code ; doigt ou souris ======== */
 async function actualiser(){
-  if(!sheetKey && !annOpen) goToday();
+  if(!sheetKey && !annOpen) goToday(); else vise = null;   // actualiser = retour à aujourd'hui, sans cours mis en évidence
   const p = $("ptr"); p.classList.add("spin"); p.style.transform = "translate(-50%,14px)"; p.style.opacity = 1;
   await Promise.allSettled([loadData(), loadHw(), loadAnn(), loadFb(), loadChat(), loadSupport(), loadEtat(), cptTirer()]);
   setTimeout(()=>{ p.classList.remove("spin","go"); p.style.transform = ""; p.style.opacity = 0; toast("À jour"); }, 400);
@@ -1762,7 +1762,8 @@ async function actualiser(){
 
 /* ======== demarrage ======== */
 addEventListener("keydown",e=>{ if(["TEXTAREA","INPUT","SELECT"].includes(e.target.tagName)) return; if(e.key==="ArrowLeft") step(-1); if(e.key==="ArrowRight") step(1); if(e.key==="Escape") closeSheet(); });
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ loadData(); loadHw(); loadAnn(); loadFb(); loadChat(); loadSupport(); } });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && vise && !sheetKey && !annOpen) goToday();   // retour sur l'appli : on revient à aujourd'hui
+  if(!document.hidden){ loadData(); loadHw(); loadAnn(); loadFb(); loadChat(); loadSupport(); } });
 setInterval(()=>{ if(!sheetKey && !annOpen) render(); }, 60000);
 // appli rouverte un autre jour (iPhone : elle ne se recharge pas toute seule) : on revient sur aujourd'hui
 let openDay = ymd(startDay());   // change aussi à 18h
