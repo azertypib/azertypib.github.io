@@ -505,7 +505,7 @@ function events(){
   return DATA.events[tp].map(e=>({...e, s:new Date(e.start), e:new Date(e.end), key:e.code+"|"+e.start, name:DATA.names?.[e.code]||""}));
 }
 // Pages garde la page 10 min en cache : on compare avec la version en ligne et on recharge si elle a change.
-const APP_V = "2026-11-27e";
+const APP_V = "2026-11-27f";
 async function checkUpdate(){
   try{
     const t = await (await fetch(location.pathname+"?check="+Date.now(), {cache:"no-store"})).text();
@@ -1107,7 +1107,7 @@ function openFeedback(){
   const KOFI = "https://ko-fi.com/azertyip";
   let h = `<div class="grab"></div><h3>Message au créateur</h3>
     <p class="note" style="font-size:14px">Un bug, une erreur dans l'emploi du temps, une idée pour l'appli ? Écris au créateur : <b>lui seul lit ton message</b>, et il te répond par mail.</p>`;
-  if(membre()) h += `<p class="note" style="margin:6px 0 10px">Il te répondra par mail, à <b>${esc(cptMail?.email||"")}</b>.</p>
+  if(membre()) h += `<p class="note" style="margin:6px 0 10px">Il te répondra par mail, dans ta boîte de réception.</p>
     <div class="chatsend"><div class="chatrow"><textarea id="fbtx" maxlength="2000" rows="2" placeholder="Ton message au créateur…" oninput="$('fbsend').disabled=!this.value.trim()"></textarea>
     <button class="btn dark" id="fbsend" disabled onclick="sendFeedback()">Envoyer</button></div></div>`;
   else h += `<p class="note" style="margin:6px 0 12px">Mode observateur : crée un compte pour écrire au créateur.</p>
