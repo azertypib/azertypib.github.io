@@ -220,6 +220,7 @@ html{touch-action:manipulation}
 .annck svg{width:16px;height:16px}
 .annck.on{background:#2fbf6a;border-color:#2fbf6a}
 .annbox.seen{opacity:.55}
+.annact{display:flex;gap:14px;margin-top:8px}.annact button{border:0;background:none;padding:0;color:#2e86d4;font-weight:700;font-size:13.5px}
 .chathead{display:flex;flex-direction:column;margin-bottom:8px}.chathead b{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.chathead small{color:var(--muted);font-size:12px}
 .chattabs{display:flex;gap:6px;margin-bottom:8px}
 .chattabs button{position:relative;flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;height:38px;font-weight:700;font-size:14px;cursor:pointer}
@@ -508,7 +509,7 @@ function events(){
   return DATA.events[tp].map(e=>({...e, s:new Date(e.start), e:new Date(e.end), key:e.code+"|"+e.start, name:DATA.names?.[e.code]||""}));
 }
 // Pages garde la page 10 min en cache : on compare avec la version en ligne et on recharge si elle a change.
-const APP_V = "2026-11-29b";
+const APP_V = "2026-12-01a";
 async function checkUpdate(){
   try{
     const t = await (await fetch(location.pathname+"?check="+Date.now(), {cache:"no-store"})).text();
@@ -875,7 +876,7 @@ function openEvals(){
   const l=evalsAVenir(events());
   let h=`<h3>Évaluations à venir</h3>`;
   if(!l.length) h+=`<div class="empty">Aucune évaluation prévue pour l'instant.</div>`;
-  l.forEach(x=>{ const n=dayDiff(x.d); h+=`<div class="dsr" onclick="closeSheet(); jumpTo('${esc(x.key)}')"><span class="j ${n<=3?"r":n<=9?"o":""}">J-${n}<small>${esc(fmtD(x.d,{weekday:"short"}))}</small></span><div><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></div></div>`; });
+  l.forEach(x=>{ const n=dayDiff(x.d); h+=`<div class="dsr" onclick="closeSheet(); allerA('${esc(x.key)}')"><span class="j ${n<=3?"r":n<=9?"o":""}">J-${n}<small>${esc(fmtD(x.d,{weekday:"short"}))}</small></span><div><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></div></div>`; });
   sheetOpen(h);
 }
 function openSalles(){
@@ -1036,9 +1037,11 @@ function openAnnList(){
   if(!l.length) h += `<div class="note" style="margin:0 2px 4px">Aucune annonce pour l'instant.</div>`;
   l.forEach(a=>{
     const d = a.jour && new Date(a.jour+"T12:00:00"), seen = !!annSeen[a.id];
-    h += `<div class="annbox ${seen?"seen":""}" onclick="openAnn(${a.id})">
+    const mienne = membre() && a.compte_id && a.compte_id === cptMail?.id;
+    h += `<div class="annbox ${seen?"seen":""}" style="cursor:default">
       <div class="d">${!d?"":a.jour===today?"Aujourd'hui":esc(fmtD(d,{weekday:"short"}))}<span>${d?esc(fmtD(d,{day:"numeric",month:"short"})):""}</span><em>${esc(audShort(a.grp))}</em>${a.createur?CREA:""}</div>
-      <div class="tx">${a.ckey?`<span class="annmod" style="${colors(a.ckey.split("|")[0])}">${esc(courseLbl(...a.ckey.split("|")))}</span>`:""}${esc(a.texte)}</div>
+      <div class="tx">${a.ckey?`<span class="annmod" style="${colors(a.ckey.split("|")[0])}">${esc(courseLbl(...a.ckey.split("|")))}</span>`:""}${esc(a.texte)}
+        ${a.ckey || mienne ? `<span class="annact">${a.ckey ? `<button onclick="closeSheet(); allerA('${esc(a.ckey)}')">Voir le cours ›</button>` : ""}${mienne ? `<button onclick="openAnn(${a.id})">Modifier</button>` : ""}</span>` : ""}</div>
       <button class="annck ${seen?"on":""}" onclick="toggleSeen(${a.id},event)" aria-label="${seen?"Garder l'annonce":"Masquer l'annonce pour moi"}">${seen?ICO_OK:""}</button></div>`;
   });
   h += `</div>${l.length?`<p class="note">Coche une annonce pour la masquer chez toi : elle disparaît au bout d'1 minute (décoche avant pour la garder).</p>`:""}<div class="row"><button class="btn" onclick="openChat()">Retour</button></div>`;
@@ -1631,7 +1634,7 @@ let cptCodeEnvoye = false, cptMailSaisi = "";
 // compte sans e-mail (ou e-mail pas confirmé) : on le demande ; « Plus tard » = observateur jusqu'à la prochaine ouverture
 async function cptMailMaj(){ if(!cptOuvert()) return;
   try{ const s = await rpc("compte_email", {p_jeton:cpt.jeton}); if(!s.ok) return;
-    cptMail = {email:s.email, ok:!!s.email_ok, actif:!!s.mail_actif, pseudoRefuse:!!s.pseudo_refuse}; store.set("cptMail", cptMail);
+    cptMail = {id:s.id, email:s.email, ok:!!s.email_ok, actif:!!s.mail_actif, pseudoRefuse:!!s.pseudo_refuse}; store.set("cptMail", cptMail);
     if(!membre() && !cptVue && !sessionStorage.getItem("edt.mailPlusTard")){ closeSheet(); cptGo(cptMail.pseudoRefuse ? "pseudo" : "email"); } }catch{} }
 async function cptRenommer(){
   const ps = ($("cpsn")?.value || "").trim();
