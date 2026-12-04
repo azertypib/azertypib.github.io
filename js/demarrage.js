@@ -13,5 +13,6 @@ setInterval(()=>{ if(!document.hidden){ loadHw(); loadAnn(); loadFb(); loadChat(
 // premier affichage et premiers chargements
 const uneFois = fn => { let p = null; return (...a) => p || (p = fn(...a).finally(()=>{ p = null; })); };
 loadData = uneFois(loadData); loadHw = uneFois(loadHw); loadAnn = uneFois(loadAnn); loadFb = uneFois(loadFb); loadChat = uneFois(loadChat); loadSupport = uneFois(loadSupport); loadEtat = uneFois(loadEtat);
+setTimeout(()=>document.documentElement.classList.add("calme"), 1500);   // les apparitions animées ne jouent qu'à l'ouverture, pas à chaque redessin
 render(); loadData(); loadHw(); loadAnn(); loadFb(); loadChat(); loadSupport(); loadEtat(); createurMaj();
 { let n = 0; const t = setInterval(()=>{ if(++n > 24 || notifDemande()) clearInterval(t); }, 5000); setTimeout(notifDemande, 3000); }
