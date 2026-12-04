@@ -23,6 +23,7 @@ Pas de framework ni d'étape de compilation : HTML, CSS et JavaScript simples, s
 | `js/navigation.js` | Changer de jour ou de semaine, aller à un cours mis en évidence, fiche d'un cours. |
 | `js/compte.js` | Compte : création, connexion, e-mail confirmé par code, pseudo, synchronisation entre appareils. |
 | `js/etat-site.js` | Tirer vers le bas pour actualiser, avis « modifications en cours », site fermé, rappel d'installation. |
+| `js/animations.js` | Petite pulsation au toucher et fiche d'un cours qui grandit depuis la carte touchée (désactivées si le téléphone demande moins d'animations). |
 | `js/demarrage.js` | Démarrage de l'appli. Chargé en dernier. |
 | `admin.html` | Page privée du créateur. Elle ne montre rien sans sa clé, qui n'est pas dans ce dépôt. |
 | `data.json` | L'emploi du temps, généré automatiquement. Ne pas le modifier à la main. |
