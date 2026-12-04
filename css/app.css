@@ -391,3 +391,25 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;display:flex;justify-co
   .sheet{bottom:auto;top:50%;border-radius:18px;transform:translate(0,-40%) scale(.98);opacity:0;pointer-events:none;transition:.18s}
   .sheet.open{transform:translate(0,-50%);opacity:1;pointer-events:auto}
 }
+
+/* ======== micro-interactions : pulsation au toucher, flou derrière les fenêtres, apparitions douces ======== */
+/* fond des fiches et des fenêtres flouté : on voit tout de suite où regarder */
+.veil{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(0,0,0,.35)}
+#warn,#inst,#ntf,#maint{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:no-preference){
+  /* pulsation : l'élément touché s'enfonce un instant puis revient (classe posée par js/animations.js) */
+  @keyframes presse{40%{transform:scale(.95)}100%{transform:none}}
+  .presse{animation:presse .2s ease-out}
+  .dc.presse,.ev.presse,.tl.presse,.annbox.presse{animation-name:presse}
+  /* fenêtres : elles apparaissent en douceur, légèrement agrandies */
+  @keyframes fen{from{opacity:0;transform:scale(.94)}}
+  #warn.on>div,#inst.on>div,#ntf.on>div,#maint.on>div{animation:fen .22s cubic-bezier(.2,.8,.2,1)}
+  @keyframes voile{from{opacity:0}}
+  .veil{animation:voile .2s}
+  /* icône qui change (coche d'une annonce) : arrive avec un petit flou */
+  @keyframes ico{from{filter:blur(3px);opacity:0;transform:scale(.7)}}
+  .annck svg{animation:ico .22s ease-out}
+  /* logos : dévoilés par un masque qui s'ouvre, une seule fois à l'ouverture de l'appli */
+  @keyframes masque{from{clip-path:circle(0 at 50% 55%)}to{clip-path:circle(75% at 50% 55%)}}
+  html:not(.calme) .vide svg,.wel .hd img,.acc>img{animation:masque .6s cubic-bezier(.2,.8,.2,1)}
+}
