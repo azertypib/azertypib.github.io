@@ -118,6 +118,7 @@ function facts(e){
 function openSheet(key, keep){
   if(vise && key===vise){ vise = null; document.querySelectorAll(".vise").forEach(x=>x.classList.remove("vise")); }   // cours touché : plus en évidence
   const e=events().find(x=>x.key===key); if(!e) return;
+  const dejaOuverte = $("sheet").classList.contains("open");
   sheetKey=key; if(!keep) editing=null;
   const l=hwFor(key);
   let h=`<div class="grab"></div>
@@ -144,7 +145,8 @@ function openSheet(key, keep){
     else if(membre()) h+=`<button class="addhw" onclick="if(!canWrite()) return; editing='new';openSheet(sheetKey,true);$('newhw').focus()">+ ${l.length?"Ajouter un autre devoir":"Ajouter un devoir"}</button>`;
   }
   if(membre()) h+=`<h4>Ma note perso <small>visible par toi seul</small></h4><textarea class="mynote" maxlength="1000" ${membre() ? 'placeholder="Ex : ramener le compas…"' : 'readonly placeholder="Mode observateur : crée un compte pour prendre des notes" onclick="canWrite()"'} oninput="saveNote(this.value);grandir(this)" onblur="render()">${esc(notes[key]||"")}</textarea>`;
-  $("sheet").innerHTML=h; $("sheet").classList.add("open"); $("veil").style.display="block";
+  $("sheet").innerHTML=h; if(!dejaOuverte) grandirDepuisCarte(); $("sheet").classList.add("open"); $("veil").style.display="block";
+  document.querySelectorAll("#sheet textarea.mynote").forEach(grandir);   // note déjà longue : case à la bonne taille dès l'ouverture
 }
 function closeSheet(){ const wasPanel=annOpen; sheetKey=null; editing=null; annOpen=false; chatOpen=false;  $("sheet").classList.remove("open"); $("veil").style.display="none"; if(wasPanel) render(); }
 async function saveNew(){
