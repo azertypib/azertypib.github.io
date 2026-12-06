@@ -76,7 +76,7 @@ function openAnnList(){
     h += `<div class="annbox ${seen?"seen":""}" style="cursor:default">
       <div class="d">${!d?"":a.jour===today?"Aujourd'hui":esc(fmtD(d,{weekday:"short"}))}<span>${d?esc(fmtD(d,{day:"numeric",month:"short"})):""}</span><em>${esc(audShort(a.grp))}</em>${a.createur?CREA:""}</div>
       <div class="tx">${a.ckey?`<span class="annmod" style="${colors(a.ckey.split("|")[0])}">${esc(courseLbl(...a.ckey.split("|")))}</span>`:""}${esc(a.texte)}
-        ${a.ckey || mienne ? `<span class="annact">${a.ckey ? `<button onclick="closeSheet(); allerA('${esc(a.ckey)}')">Voir le cours ›</button>` : ""}${mienne ? `<button onclick="openAnn(${a.id})">Modifier</button>` : ""}</span>` : ""}</div>
+        ${a.ckey || mienne ? `<span class="annact">${a.ckey ? `<button onclick="closeSheet(); allerA(${jsq(a.ckey)})">Voir le cours ›</button>` : ""}${mienne ? `<button onclick="openAnn(${a.id})">Modifier</button>` : ""}</span>` : ""}</div>
       <button class="annck ${seen?"on":""}" onclick="toggleSeen(${a.id},event)" aria-label="${seen?"Garder l'annonce":"Masquer l'annonce pour moi"}">${seen?ICO_OK:""}</button></div>`;
   });
   h += `</div>${l.length?`<p class="note">Coche une annonce pour la masquer chez toi : elle disparaît au bout d'1 minute (décoche avant pour la garder).</p>`:""}<div class="row"><button class="btn" onclick="openChat()">Retour</button></div>`;
@@ -95,7 +95,7 @@ function openAnn(id){
   annWho = a ? a.grp : null; annCkey = a?.ckey || null;  // formulaire remis a zero a chaque nouvelle annonce
   // on peut viser n'importe quel public : toute la promo, un groupe de TD, ou un TP
   const all = [...(estCreateur() ? ["IUT"] : []), PROMO, ...Object.keys(DATA?.groups||{}), ...Object.values(DATA?.groups||{}).flat()];
-  const who = all.map(g=>`<button data-g="${esc(g)}" class="${g==="IUT"||g===PROMO?"all ":""}${g===annWho?"on":""}" onclick="setAnnWho('${esc(g)}')">${esc(audShort(g))}</button>`).join("");
+  const who = all.map(g=>`<button data-g="${esc(g)}" class="${g==="IUT"||g===PROMO?"all ":""}${g===annWho?"on":""}" onclick="setAnnWho(${jsq(g)})">${esc(audShort(g))}</button>`).join("");
   let h = `<div class="grab"></div><h3>${a?"Annonce":"Nouvelle annonce"}</h3>
     <label class="lbl">Pour qui ?</label><div class="who">${who}</div>
     <label class="lbl">Date <small>(facultatif : l'annonce disparaît après ce jour. Sans date, elle disparaît 1 semaine après sa publication)</small></label>
