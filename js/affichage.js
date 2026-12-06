@@ -93,7 +93,7 @@ function weekGrid(week, wk, nDays, h0, h1, H){
     h+=`<div class="col ${dayDone(d)?"done":""}" style="height:${(h1-h0)*H}px">`;
     wk.filter(e=>sameDay(e.s,d)).forEach(e=>{
       const y=top(e.s), hg=top(e.e)-y-2;
-      h+=`<div class="ev ${e.type==="DS"?"exam":""}${e.e<=now?" past":""}${e.key===vise?" vise":""}" style="top:${y+1}px;height:${hg}px;${colors(e.code)}" onclick="openSheet('${esc(e.key)}')">
+      h+=`<div class="ev ${e.type==="DS"?"exam":""}${e.e<=now?" past":""}${e.key===vise?" vise":""}" style="top:${y+1}px;height:${hg}px;${colors(e.code)}" onclick="openSheet(${jsq(e.key)})">
         ${hg>48?`<div class="tm">${fmtH(e.s)}<span class="te"> – ${fmtH(e.e)}</span></div>`:""}<div class="t">${esc(e.code)}</div><div class="r">${esc((e.room||"").split(/[,/]/)[0].trim())}</div>
         ${hg>70?`<div class="x">${esc(typeLbl(e.type))}${e.prof?" · "+esc(e.prof):""}</div>`:""}
         ${noteBadge(e.key)}${hwBadge(e.key)}</div>`;
@@ -216,7 +216,7 @@ function dayList(d, de, Hc, B, L){
     // avant une récré, la carte descend jusqu'à 8 px de la suivante (écart visible 10 px) ; l'heure de début de chaque carte reste exacte
     const bot = nx && e.e>=end && kind(end,nx.s)==="recre" ? Y(nx.s)-8 : Y(e.e)-2;
     const y=Y(e.s)+2, hh=Math.max(18, bot-y), sz=hh<50?"s1":hh<70?"s2":"";      // cours courts : carte compacte
-    full+=`<div class="dc ${sz}${e.e<=now?" past":""}${e.key===vise?" vise":""}" style="top:${y}px;height:${hh}px;${colors(e.code)}" onclick="openSheet('${esc(e.key)}')">
+    full+=`<div class="dc ${sz}${e.e<=now?" past":""}${e.key===vise?" vise":""}" style="top:${y}px;height:${hh}px;${colors(e.code)}" onclick="openSheet(${jsq(e.key)})">
         <div class="tm">${fmtH(e.s)}${sz==="s1"?"":` – ${fmtH(e.e)}`}</div><div class="rm">${esc((e.room||"").split(/[,/]/)[0].trim())}</div>
         <div class="cd">${esc(e.code)}${e.type?`<span class="badge">${esc(typeLbl(e.type))}</span>`:""}</div>
         <div class="nm">${esc(e.name)}${e.prof?` · ${esc(e.prof)}`:""}</div>${noteBadge(e.key)}${hwBadge(e.key)}</div>`;
@@ -270,14 +270,14 @@ function openHwList(t){
   let h=`<h3>Devoirs</h3><div class="sseg"><button class="${hwTabL==="todo"?"on":""}" onclick="openHwList('todo')">À faire (${todo.length})</button><button class="${hwTabL==="done"?"on":""}" onclick="openHwList('done')">Faits (${fin.length})</button></div>`;
   if(!l.length) h+=`<div class="empty">${hwTabL==="todo"?"Rien à faire. Touche un cours pour ajouter un devoir.":"Aucun devoir coché pour l'instant."}</div>`;
   l.forEach(x=>{ h+=`<div class="hwl${done[x.id]?" fait":""}" style="${colors(x.code)}"><input type="checkbox" class="ck" ${done[x.id]?"checked":""} onclick="hwCoche(${x.id}, this.checked)" aria-label="Fait">
-    <div class="tx" onclick="closeSheet(); allerA('${esc(x.ckey)}')"><b>${esc(x.code)}</b><p>${esc(x.texte)}</p></div><span class="when">${esc(whenLbl(x.due))}</span></div>`; });
+    <div class="tx" onclick="closeSheet(); allerA(${jsq(x.ckey)})"><b>${esc(x.code)}</b><p>${esc(x.texte)}</p></div><span class="when">${esc(whenLbl(x.due))}</span></div>`; });
   sheetOpen(h);
 }
 function openEvals(){
   const l=evalsAVenir(events());
   let h=`<h3>Évaluations à venir</h3>`;
   if(!l.length) h+=`<div class="empty">Aucune évaluation prévue pour l'instant.</div>`;
-  l.forEach(x=>{ const n=dayDiff(x.d); h+=`<div class="dsr" onclick="closeSheet(); allerA('${esc(x.key)}')"><span class="j ${n<=3?"r":n<=9?"o":""}">J-${n}<small>${esc(fmtD(x.d,{weekday:"short"}))}</small></span><div><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></div></div>`; });
+  l.forEach(x=>{ const n=dayDiff(x.d); h+=`<div class="dsr" onclick="closeSheet(); allerA(${jsq(x.key)})"><span class="j ${n<=3?"r":n<=9?"o":""}">J-${n}<small>${esc(fmtD(x.d,{weekday:"short"}))}</small></span><div><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></div></div>`; });
   sheetOpen(h);
 }
 function openHeures(){
