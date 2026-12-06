@@ -51,7 +51,7 @@ const YEAR_LBL = {S1:"1re année", S2:"1re année", S3:"2e année", S4:"2e anné
 function renderYear(msg){
   const ys = ["S1", ...Object.keys(RAW?.years||{})];
   let h = `<div class="pick"><img src="icon.png" width="72" style="border-radius:16px"><h1>Ton année ?</h1><p>${msg?esc(msg):"On s'en souviendra sur ce téléphone."}</p><div class="opts">`;
-  for(const y of ys) h += `<button onclick="setYear('${esc(y)}')">${esc(y)}<small style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px">${esc(YEAR_LBL[y]||"")}</small></button>`;
+  for(const y of ys) h += `<button onclick="setYear(${jsq(y)})">${esc(y)}<small style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px">${esc(YEAR_LBL[y]||"")}</small></button>`;
   h += `</div>`;
   if(tp && annee && DATA?.events?.[tp]) h += `<div><button class="back" onclick="cancelPick()">Annuler</button></div>`;
   $("app").innerHTML = h + `</div>`;
@@ -70,11 +70,11 @@ function renderPick(){
   let h=`<div class="pick"><img src="icon.png" width="72" style="border-radius:16px">`;
   if(!pickTd){
     h+=`<h1>Ton groupe ?</h1><p>${esc(PROMO)} · ${esc(YEAR_LBL[PROMO]||"")}</p><div class="opts">`;
-    for(const td of Object.keys(groups)) h+=`<button onclick="pickGroup('${esc(td)}')">${esc(tdLabel(td).replace("Groupe ",""))}</button>`;
+    for(const td of Object.keys(groups)) h+=`<button onclick="pickGroup(${jsq(td)})">${esc(tdLabel(td).replace("Groupe ",""))}</button>`;
     h+=`</div><button class="back" onclick="pickYear=true;render()">‹ Changer d'année</button>`;
   }else{
     h+=`<h1>Ton TP ?</h1><p>${esc(tdLabel(pickTd))}</p><div class="opts">`;
-    for(const t of groups[pickTd]) h+=`<button onclick="pickTp('${esc(t)}')">${esc(tpLabel(t))}</button>`;
+    for(const t of groups[pickTd]) h+=`<button onclick="pickTp(${jsq(t)})">${esc(tpLabel(t))}</button>`;
     h+=`</div><button class="back" onclick="pickGroup(null)">‹ Changer de groupe</button>`;
   }
   if(tp && DATA.events[tp]) h+=`<div><button class="back" onclick="cancelPick()">Annuler</button></div>`;
