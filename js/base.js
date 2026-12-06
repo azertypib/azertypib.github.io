@@ -11,6 +11,8 @@ const SUPA_KEY = "sb_publishable_qHE46e33ZJ-_AFLZkXG4YA_ty7QAaXx";   // cle publ
 
 /* ======== utilitaires ======== */
 const $ = id => document.getElementById(id);
+// valeur à mettre dans un onclick="f(…)" : chaîne JS sûre (esc seul ne suffit pas : le navigateur redécode &#39; en apostrophe avant d'exécuter)
+const jsq = v => esc(JSON.stringify(String(v ?? "")));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtH = d => d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","h");
 const fmtD = (d,o) => d.toLocaleDateString("fr-FR",o);
