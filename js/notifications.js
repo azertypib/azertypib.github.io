@@ -56,7 +56,7 @@ function renderHwSection(all){
     const ev=byKey[x.ckey], due=new Date(x.due);
     h+=`<div class="hwitem" style="${colors(x.code)}">
       <input type="checkbox" class="ck" ${done[x.id]?"checked":""} onclick="toggleDone(${x.id},this.checked)">
-      <div class="tx" onclick="${ev?`jumpTo('${esc(x.ckey)}')`:""}">${esc(x.texte)}
+      <div class="tx" onclick="${ev?`jumpTo(${jsq(x.ckey)})`:""}">${esc(x.texte)}
         <div class="meta">${esc(x.code)} · pour le ${fmtD(due,{weekday:"short",day:"numeric",month:"short"})}</div></div></div>`;
   });
   return h+`</div>`;
