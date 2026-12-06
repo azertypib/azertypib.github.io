@@ -70,7 +70,7 @@ function openChat(g){
     <div class="chattabs" id="chattabs"></div>
     <div class="chatlist" id="chatlist"></div>
     <div class="chatsend" ${membre()?"":"hidden"}>
-      ${estCreateur() ? `<div class="moicrea">Tu écris en tant que ${CREA}</div>` : `<input id="chatwho" class="field" maxlength="40" placeholder="Ton prénom (facultatif)" value="${esc(store.get("pseudo",""))}">`}
+      ${estCreateur() ? `<div class="moicrea">Tu écris en tant que ${CREA}</div>` : `<div class="moicrea">Tu écris en tant que <b>${esc(cpt?.ps||"")}</b></div>`}
       <div class="chatrow"><textarea id="chattx" maxlength="1000" rows="1" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&matchMedia('(pointer:fine)').matches){event.preventDefault();sendChat();}" oninput="$('chatgo').disabled=!this.value.trim()"></textarea>
       <button class="btn dark" id="chatgo" disabled onclick="sendChat()">Envoyer</button></div>
     </div>`;
@@ -83,7 +83,7 @@ function renderChatList(toBottom){
   const l = chatOf(chatGrp);
   if(l.length){ chatSeen[chatGrp] = l[l.length-1].created_at; store.set("chatSeen", chatSeen); }
   $("chattabs").innerHTML = audiences().map(g=>{ const n=chatNew(g);
-    return `<button class="${g===chatGrp?"on":""}" style="box-shadow:inset 0 -3px 0 ${AUD_COL(g)}" onclick="openChat('${esc(g)}')">${esc(audShort(g))}${n?`<span class="cnt" style="background:${AUD_COL(g)}">${n}</span>`:""}</button>`; }).join("");
+    return `<button class="${g===chatGrp?"on":""}" style="box-shadow:inset 0 -3px 0 ${AUD_COL(g)}" onclick="openChat(${jsq(g)})">${esc(audShort(g))}${n?`<span class="cnt" style="background:${AUD_COL(g)}">${n}</span>`:""}</button>`; }).join("");
   box.innerHTML = l.length ? l.map(m=>{ const d=new Date(m.created_at), mine=!!myMsgs[m.id];
     return `<div class="msg ${mine?"me":""}${m.createur?" mcrea":""}"><div class="who">${m.createur ? CREA : esc(m.pseudo||"Anonyme")} <span>${esc(fmtD(d,{weekday:"short"}))} ${hm(d)}</span></div><div class="tx">${esc(m.texte)}</div></div>`; }).join("")
     : `<div class="note" style="text-align:center;margin:30px 0">Aucun message cette semaine.<br>Lance la discussion !</div>`;
@@ -92,9 +92,7 @@ function renderChatList(toBottom){
 async function sendChat(){
   if(!canWrite()) return;
   const crea = estCreateur();
-  let pseudo = crea ? "Créateur" : clean($("chatwho").value.trim(), "pseudo") || null;
-  if(!crea && sonneVulgaire(pseudo)){ toast("Ce prénom n'est pas accepté : message envoyé en Anonyme"); report("pseudo", pseudo); pseudo = null; $("chatwho").value = ""; }
-  if(!crea) store.set("pseudo", pseudo||"");   // avant le texte : l'alerte au créateur donne le pseudo actuel
+  let pseudo = crea ? "Créateur" : (cpt?.ps || null);   // le serveur remplace de toute façon par le pseudo du compte
   const texte = clean($("chattx").value.trim(), "discussion");
   if(!texte) return;
   $("chatgo").disabled = true;
