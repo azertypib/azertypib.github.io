@@ -24,7 +24,16 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .ban .t{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .sq{flex:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);display:grid;place-items:center;font-size:20px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
-@media (min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tl.large{grid-column:1/-1;min-height:0}
+@media (min-width:760px){.tl.large{grid-column:auto;min-height:92px}}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gros{font-size:30px;font-weight:800;color:#5aa9e6;font-variant-numeric:tabular-nums}
+.barre{height:8px;border-radius:4px;background:#5aa9e6;margin-top:6px}
+details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}
 .tl{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:92px;padding:11px 12px;border:1px solid var(--line);background:var(--panel);border-radius:14px;box-shadow:var(--shadow);text-align:left}
 .tl .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;margin-bottom:6px;background:var(--tc);color:#fff}
 .tl .ico svg{width:17px;height:17px}
@@ -80,6 +89,7 @@ const mailDe = (email, ok) => email ? `<span class="mail">${esc(email)}</span>${
 const IC = {
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
   charte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg>',
+  cnx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
   cens:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>',
   don:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg>'};
 
@@ -105,6 +115,7 @@ async function load(){
   try{ s.ret = await rpc("admin_retours", {cle:cle()}); }catch{ s.ret = []; }
   S = s; draw();
 }
+let ongletCnx = "total";
 function go(v){ view = v; draw(); scrollTo(0,0); }
 
 // conversations : une par compte (anciens messages sans compte : une chacun)
@@ -183,6 +194,7 @@ function draw(){
     h = `<header><div class="ban"><img src="icon.png" alt=""><div class="t"><b>Ma page perso</b><span>Mis à jour à ${fmt(new Date(),{hour:"2-digit",minute:"2-digit"})}</span></div></div>
       <button class="sq" onclick="load()" aria-label="Actualiser">↻</button></header>
       <div class="tiles">
+        ${tile("#5aa9e6","cnx","Connexions", `${auj} aujourd'hui · ${c.comptes.filter(x=>x.created_at.slice(0,10)===today).length} nouveau${c.comptes.filter(x=>x.created_at.slice(0,10)===today).length>1?"x":""}`, c.total ?? 0, "connexions", "large")}
         ${tile("#2e86d4","chat","Discussion", `${nl ? nl+" non lu"+(nl>1?"s":"") : "tout est lu"} · ${fl.length} conv.`, nl, "messages")}
         ${tile("#12808a","charte","Comptes confirmés", `e-mail vérifié · ${attente.length} en attente`, propres.length, "comptes")}
         ${tile("#0d2a47","cens","Messages censurés", s.alertes.length ? "dernier le "+fmt(s.alertes[0].created_at,{day:"numeric",month:"short"}) : "aucun", s.alertes.length, "alertes", "nuit")}
@@ -204,6 +216,26 @@ function draw(){
           <textarea id="rep" maxlength="4000" placeholder="Répondre à ${esc(f.pseudo||"")}…">${esc(proposer(f))}</textarea>
           <div class="row"><button class="btn sec" onclick="$('rep').value='';$('rep').focus()">Effacer</button><button class="btn" id="repgo" onclick="repondre(${f.compte})">Envoyer</button></div></div>`
         : `<p class="note">Message envoyé sans compte : pas d'e-mail, pas de réponse possible.</p>`);
+  }else if(view==="connexions"){
+    const parId = Object.fromEntries(c.comptes.map(x => [x.id, x])), qui = x => `<b>${esc(x.pseudo)}</b> · ${mailDe(x.email, x.email_ok)}`;
+    const seg = ["total","jour","nouveaux"].map((k,i) => `<button class="${ongletCnx===k?"on":""}" onclick="ongletCnx='${k}';draw()">${["Total","Par jour","Nouveaux"][i]}</button>`).join("");
+    h = back("Connexions", "Comptes seulement · une connexion = un compte ouvert un jour donné") + `<div class="seg">${seg}</div>`;
+    if(ongletCnx==="total"){
+      const l = [...c.comptes].sort((a,b) => (b.nb||0)-(a.nb||0)), max = Math.max(1, ...l.map(x => x.nb||0));
+      h += `<div class="card ligne"><span>Connexions depuis le début</span><span class="gros">${c.total ?? 0}</span></div><h2>Par personne</h2>`
+        + l.map(x => `<div class="card"><div class="ligne"><span>${qui(x)}</span><b>${x.nb||0}</b></div><div class="barre" style="width:${Math.round((x.nb||0)/max*100)}%"></div><div class="m">${esc(tpLbl(x.tp)||x.annee||"")} · dernière fois le ${esc(fmt(x.vu_le))}</div></div>`).join("");
+    }else if(ongletCnx==="jour"){
+      const max = Math.max(1, ...c.jours.map(j => j.connexions));
+      h += c.jours.length ? c.jours.map(j => { const l = (c.log||[]).filter(x => x.jour===j.jour).map(x => parId[x.compte_id]).filter(Boolean);
+        return `<details class="card"><summary><div class="ligne"><span>${esc(new Date(j.jour+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}))}</span><b>${j.connexions}</b></div><div class="barre" style="width:${Math.round(j.connexions/max*100)}%"></div></summary>
+          <div style="margin-top:8px">${l.map(x => `<div class="m" style="color:var(--ink)">${qui(x)}</div>`).join("") || '<p class="m">Personne.</p>'}</div></details>`; }).join("")
+        : `<p class="note">Aucune connexion pour l'instant.</p>`;
+      h += `<p class="note">Touche un jour pour voir qui s'est connecté.</p>`;
+    }else{
+      const parJour = {}; c.comptes.forEach(x => { const d = x.created_at.slice(0,10); (parJour[d] ||= []).push(x); });
+      h += Object.keys(parJour).sort().reverse().map(d => `<div class="card"><div class="ligne"><span>${esc(new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}))}</span><b>${parJour[d].length} nouveau${parJour[d].length>1?"x":""}</b></div>
+        ${parJour[d].map(x => `<div class="m" style="color:var(--ink)">${qui(x)}</div>`).join("")}</div>`).join("") || `<p class="note">Aucun compte pour l'instant.</p>`;
+    }
   }else if(view==="comptes"){
     const carte = x => `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${esc(x.pseudo)}</b><span class="m">${esc(tpLbl(x.tp) || x.annee || "")}</span></div>
           <div>${mailDe(x.email, x.email_ok)}</div>
