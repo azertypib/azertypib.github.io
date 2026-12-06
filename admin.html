@@ -48,7 +48,9 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 h2{font-size:15px;margin:22px 2px 8px;color:var(--muted);font-weight:600}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:11px 13px;margin-bottom:8px}
 .card .m{font-size:12.5px;color:var(--muted);margin-bottom:3px}.card .t{white-space:pre-wrap;word-break:break-word}
-.mail{color:var(--bleu);font-weight:600;word-break:break-all}
+.mail{color:var(--bleu);font-weight:600}
+.une{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ligne>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ok{color:var(--vert);font-weight:700}
 .note{color:var(--muted);font-size:13px;margin:10px 2px}
 .fil{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:11px 13px;margin-bottom:8px}
@@ -85,7 +87,7 @@ const tpLbl = t => !t ? "" : t.replace("TP"," TP");
 const cle = () => localStorage.getItem("adm.cle");
 const H = {apikey:SUPA_KEY, "Content-Type":"application/json"};
 const rpc = async (f, b) => { const r = await fetch(`${SUPA_URL}/rest/v1/rpc/${f}`, {method:"POST", headers:H, body:JSON.stringify(b)}); if(!r.ok) throw r.status; return r.json(); };
-const mailDe = (email, ok) => email ? `<span class="mail">${esc(email)}</span>${ok ? ' <span class="ok">✓</span>' : ""}` : `<span style="color:var(--muted)">pas d'e-mail</span>`;
+const mailDe = (email, ok) => email ? `${ok ? '<span class="ok">✓</span> ' : ""}<span class="mail">${esc(email)}</span>` : `<span style="color:var(--muted)">pas d'e-mail</span>`;
 const IC = {
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
   charte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg>',
@@ -218,8 +220,8 @@ function draw(){
         : `<p class="note">Message envoyé sans compte : pas d'e-mail, pas de réponse possible.</p>`);
   }else if(view==="connexions"){
     const parId = Object.fromEntries(c.comptes.map(x => [x.id, x])), qui = x => `<b>${esc(x.pseudo)}</b> · ${mailDe(x.email, x.email_ok)}`;
-    const seg = ["total","jour","nouveaux"].map((k,i) => `<button class="${ongletCnx===k?"on":""}" onclick="ongletCnx='${k}';draw()">${["Total","Par jour","Nouveaux"][i]}</button>`).join("");
-    h = back("Connexions", "Comptes seulement · une connexion = un compte ouvert un jour donné") + `<div class="seg">${seg}</div>`;
+    const seg = ["total","jour","nouveaux","ouv"].map((k,i) => `<button class="${ongletCnx===k?"on":""}" onclick="ongletCnx='${k}';draw()">${["Total","Par jour","Nouveaux","Ouvertures"][i]}</button>`).join("");
+    h = back("Connexions", ongletCnx==="ouv" ? "Tout le monde, avec ou sans compte · un appareil compte une fois par jour" : "Comptes seulement · une connexion = un compte ouvert un jour donné") + `<div class="seg">${seg}</div>`;
     if(ongletCnx==="total"){
       const l = [...c.comptes].sort((a,b) => (b.nb||0)-(a.nb||0)), max = Math.max(1, ...l.map(x => x.nb||0));
       h += `<div class="card ligne"><span>Connexions depuis le début</span><span class="gros">${c.total ?? 0}</span></div><h2>Par personne</h2>`
@@ -228,17 +230,26 @@ function draw(){
       const max = Math.max(1, ...c.jours.map(j => j.connexions));
       h += c.jours.length ? c.jours.map(j => { const l = (c.log||[]).filter(x => x.jour===j.jour).map(x => parId[x.compte_id]).filter(Boolean);
         return `<details class="card"><summary><div class="ligne"><span>${esc(new Date(j.jour+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}))}</span><b>${j.connexions}</b></div><div class="barre" style="width:${Math.round(j.connexions/max*100)}%"></div></summary>
-          <div style="margin-top:8px">${l.map(x => `<div class="m" style="color:var(--ink)">${qui(x)}</div>`).join("") || '<p class="m">Personne.</p>'}</div></details>`; }).join("")
+          <div style="margin-top:8px">${l.map(x => `<div class="m une" style="color:var(--ink)">${qui(x)}</div>`).join("") || '<p class="m">Personne.</p>'}</div></details>`; }).join("")
         : `<p class="note">Aucune connexion pour l'instant.</p>`;
       h += `<p class="note">Touche un jour pour voir qui s'est connecté.</p>`;
+    }else if(ongletCnx==="ouv"){
+      const o = s.ouvertures || [], parJ = {}; o.forEach(x => (parJ[x.jour] ||= []).push(x));
+      const jours = Object.keys(parJ).sort().reverse(), max = Math.max(1, ...jours.map(j => parJ[j].length));
+      h += `<div class="card ligne"><span>Personnes différentes depuis le début</span><span class="gros">${s.ouv_personnes ?? 0}</span></div>
+        <div class="card ligne"><span>Ouvertures depuis le début</span><span class="gros">${s.ouv_total ?? 0}</span></div><h2>Par jour</h2>`
+        + (jours.length ? jours.map(j => `<details class="card"><summary><div class="ligne"><span>${esc(new Date(j+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}))}</span><b>${parJ[j].length} personne${parJ[j].length>1?"s":""}</b></div><div class="barre" style="width:${Math.round(parJ[j].length/max*100)}%"></div></summary>
+          <div style="margin-top:8px">${parJ[j].sort((a,b) => a.heure<b.heure?-1:1).map(x => `<div class="m une" style="color:var(--ink)"><b>${esc(new Date(x.heure).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}</b> · ${esc(tpLbl(x.tp)||"TP ?")}${x.nouveau?' · <span class="ok">1re fois</span>':""} · <span style="color:var(--muted)">appareil ${esc(x.appareil)}</span></div>`).join("")}</div></details>`).join("")
+          : `<p class="note">Aucune ouverture enregistrée.</p>`)
+        + `<p class="note">Une ligne = un téléphone ou un ordinateur qui a ouvert l'appli ce jour-là, à l'heure de la première ouverture. Touche un jour pour la liste. « 1re fois » = charte acceptée sur cet appareil ce jour-là.</p>`;
     }else{
       const parJour = {}; c.comptes.forEach(x => { const d = x.created_at.slice(0,10); (parJour[d] ||= []).push(x); });
       h += Object.keys(parJour).sort().reverse().map(d => `<div class="card"><div class="ligne"><span>${esc(new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}))}</span><b>${parJour[d].length} nouveau${parJour[d].length>1?"x":""}</b></div>
-        ${parJour[d].map(x => `<div class="m" style="color:var(--ink)">${qui(x)}</div>`).join("")}</div>`).join("") || `<p class="note">Aucun compte pour l'instant.</p>`;
+        ${parJour[d].map(x => `<div class="m une" style="color:var(--ink)">${qui(x)}</div>`).join("")}</div>`).join("") || `<p class="note">Aucun compte pour l'instant.</p>`;
     }
   }else if(view==="comptes"){
     const carte = x => `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${esc(x.pseudo)}</b><span class="m">${esc(tpLbl(x.tp) || x.annee || "")}</span></div>
-          <div>${mailDe(x.email, x.email_ok)}</div>
+          <div class="une">${mailDe(x.email, x.email_ok)}</div>
           <div class="m">${x.charte_le ? "Charte signée le "+esc(fmt(x.charte_le,{day:"numeric",month:"short"})) : "Charte pas encore signée"} · vu le ${esc(fmt(x.vu_le))}</div></div>`;
     h = back("Comptes confirmés", `${propres.length} personne${propres.length>1?"s":""} avec un compte et un e-mail vérifié`)
       + (propres.length ? propres.map(carte).join("") : `<p class="note">Personne pour l'instant.</p>`)
