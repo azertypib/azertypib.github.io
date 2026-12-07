@@ -33,7 +33,7 @@ function render(){
   let h = `<header>
       <div class="ban"><img class="lg" src="icon.png?l" alt="EDT"><div class="bars pc"><i></i><i></i><i></i></div>
         <div class="tel"><b>IUT</b><span>La Rochelle</span></div>
-        <div class="pc bt"><b>EDT</b><span>· Emploi du temps · IUT La Rochelle</span></div><em class="pc">Génie civil · ${esc(PROMO)}</em></div>
+        <div class="pc bt"><b>EDT</b><span>· Emploi du temps · IUT La Rochelle</span></div><em class="pc">Génie civil · ${esc(YEAR_NOM[PROMO]||PROMO)}</em></div>
       ${HW_ON?`<span class="sq vide" aria-hidden="true"></span>`:""}
       ${HW_ON?`<button class="sq" onclick="openFeedback()" aria-label="Messages au créateur">${ICON_MSG}${retNew()?`<span class="cnt">${retNew()}</span>`:""}</button>`:""}
       <button class="sq" onclick="openParams()" aria-label="Paramètres">${ICON_GEAR}</button>
