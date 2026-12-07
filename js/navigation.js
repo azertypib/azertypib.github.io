@@ -90,7 +90,7 @@ function setHwTab(t){ hwTab=t; render(); }
 let vise = null;   // cours mis en évidence après avoir touché un devoir
 function allerA(key){ const e = events().find(x=>x.key===key); if(!e){ toast("Ce cours n'est plus dans l'emploi du temps"); return; }
   week = monday(e.s); dayIdx = (e.s.getDay()+6)%7; vise = key; render();
-  setTimeout(()=>document.querySelector(".vise")?.scrollIntoView({block:"center", behavior:"smooth"}), 60); }
+  scrollTo({top:0, behavior:"smooth"}); }   // écran de base (jour ou semaine en haut), le cours reste encadré sans être centré
 function jumpTo(key){ const e=events().find(x=>x.key===key); if(!e) return; week=monday(e.s); dayIdx=(e.s.getDay()+6)%7; render(); openSheet(key); }
 async function shareLink(){
   const url=location.href.split("?")[0].split("#")[0];
