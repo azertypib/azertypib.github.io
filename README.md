@@ -1,6 +1,6 @@
 # EDT IUT La Rochelle
 
-Appli web (PWA) d'emploi du temps pour le département Génie civil de l'IUT de La Rochelle (S1 et S3) : emploi du temps, devoirs partagés, évaluations, annonces, discussion par promo, TD et TP, notifications.
+Appli web (PWA) d'emploi du temps pour le département Génie civil de l'IUT de La Rochelle (toutes les années publiées sur GPU : S1 à S6, alternance, licences pro) : emploi du temps, devoirs partagés, évaluations, annonces, discussion par promo, TD et TP, notifications.
 
 Site : https://azertypib.github.io
 
