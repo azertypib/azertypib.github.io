@@ -325,6 +325,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .pick p{color:var(--muted);margin:0 0 20px}
 .pick .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px}
 .pick .opts button{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 10px;font-size:20px;font-weight:800;box-shadow:var(--shadow)}
+.pick .opts button.long{font-size:14px;padding:18px 4px;line-height:1.15;overflow-wrap:anywhere}
 .pick .back{margin-top:18px;border:0;background:none;color:var(--muted);text-decoration:underline}
 .wel{max-width:520px;margin:5vh auto 40px}
 .wel .hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-bottom:18px}
