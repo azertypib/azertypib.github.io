@@ -70,15 +70,16 @@ const phone = () => innerWidth < 760;
 const fitH = () => Math.max(320, innerHeight - fitTop - 14 - 52 - (chrono() ? 56 : 0));   // petite marge en bas (+ barre de l'iPhone) + bandeau de liens (42 + 10)
 
 function renderWeek(all){
-  const W=nearWeeks(all); let h0=8,h1=18;
-  W.forEach(x=>x.wk.forEach(e=>{ h0=Math.min(h0,e.s.getHours()); h1=Math.max(h1,Math.ceil(e.e.getHours()+e.e.getMinutes()/60)); }));
-  let H=parseInt(getComputedStyle(document.documentElement).getPropertyValue("--hour"));
-  if(!phone()) H = 520/(h1-h0);   // PC : même hauteur que le cartouche Jour (520 px de cours)
-  if(phone()) H=Math.max(36, Math.floor((fitH()-52)/(h1-h0)));
+  const W=nearWeeks(all);
+  // chaque semaine a sa propre échelle (8h-18h, ou plus si un cours dépasse cette semaine-là) dans la même hauteur
+  const grille = x => { let h0=8, h1=18;
+    x.wk.forEach(e=>{ h0=Math.min(h0,e.s.getHours()); h1=Math.max(h1,Math.ceil(e.e.getHours()+e.e.getMinutes()/60)); });
+    const H = (phone() ? Math.max(360, fitH()-52) : 520)/(h1-h0);   // hauteur totale fixe (PC : 520 px comme le cartouche Jour) ; une semaine jusqu'à 20h a des heures plus serrées
+    return weekGrid(x.w,x.wk,x.n,h0,h1,H); };
   SLOTS=W.map(x=>({w:x.w, i:dayIdx}));
   const ci=W.findIndex(x=>+x.w===+week);
   return `<div class="dview wview" id="dview"><div class="dtrack" id="dtrack" style="--i:${ci}">`
-    + W.map((x,k)=>`<div class="wpanel ${k===ci?"on":""}" style="--o:${k===ci?1:0}">${weekGrid(x.w,x.wk,x.n,h0,h1,H)}</div>`).join("") + `</div></div>`;
+    + W.map((x,k)=>`<div class="wpanel ${k===ci?"on":""}" style="--o:${k===ci?1:0}">${grille(x)}</div>`).join("") + `</div></div>`;
 }
 function weekGrid(week, wk, nDays, h0, h1, H){
   const top=d=>((d.getHours()+d.getMinutes()/60)-h0)*H;
