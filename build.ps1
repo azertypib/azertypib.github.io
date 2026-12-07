@@ -1,5 +1,5 @@
 ﻿# Recupere l'emploi du temps des groupes de TP sur GPU (gpu-lr.fr) et ecrit data.json.
-# Lance toutes les heures par GitHub Actions (.github/workflows/update.yml).
+# Lance une fois par jour (6h30 UTC) par GitHub Actions (.github/workflows/update.yml), et a la main.
 # Identifiants lus dans les variables d'environnement GPU_LOGIN / GPU_PASSWORD (secrets GitHub).
 # Seul l'emploi du temps est publie : jamais les notes, absences ou infos du compte.
 
