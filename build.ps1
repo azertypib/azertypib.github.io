@@ -247,15 +247,31 @@ $data = [ordered]@{
     events  = $out
 }
 # ---------- autres annees (2e annee = S3) : meme travail, publie dans data.json sous years.<filiere> ----------
-# groupes vus dans GPU le 23/11 : S3A, S3B, S3C et S3TP1 a S3TP6 (TP 1-2 = A, 3-4 = B, 5-6 = C, comme en S1)
+# tout le departement Genie civil, groupes vus dans GPU le 07/12 (TP 1-2 = A, 3-4 = B... comme en S1).
+# « Parcours » n'est pas un groupe GPU : il regroupe les groupes de parcours (sans groupe de TD).
+# Une annee sans aucun cours publie (ex. S2/S4/S6 avant janvier) est sautee et n'apparait pas dans l'appli.
 $Years = [ordered]@{
-    'S3' = [ordered]@{ 'S3A' = @('S3TP1', 'S3TP2'); 'S3B' = @('S3TP3', 'S3TP4'); 'S3C' = @('S3TP5', 'S3TP6') }
+    'S2'   = [ordered]@{ 'S2A' = @('S2TP1', 'S2TP2'); 'S2B' = @('S2TP3', 'S2TP4'); 'S2C' = @('S2TP5', 'S2TP6'); 'S2D' = @('S2TP7', 'S2TP8') }
+    'S3'   = [ordered]@{ 'S3A' = @('S3TP1', 'S3TP2'); 'S3B' = @('S3TP3', 'S3TP4'); 'S3C' = @('S3TP5', 'S3TP6') }
+    'S4'   = [ordered]@{ 'S4A' = @('S4TP1', 'S4TP2'); 'S4B' = @('S4TP3', 'S4TP4'); 'S4C' = @('S4TP5', 'S4TP6'); 'Parcours' = @('BAT', 'TP2etBECRAP') }
+    'S5'   = [ordered]@{ 'S5A' = @('S5TP1', 'S5TP2'); 'S5B' = @('S5TP3', 'S5TP4'); 'S5C' = @('S5TP5', 'S5TP6'); 'Parcours' = @('BATetTP1', 'TP2etRAPEBet') }
+    'S6'   = [ordered]@{ 'S6' = @('S6') }
+    'ALT3' = [ordered]@{ 'ALT' = @('ALT') }
+    'ALT4' = [ordered]@{ 'Alt' = @('Alt') }
+    'LPBB' = [ordered]@{ 'LPBB' = @('LPBB') }
+    'LPEC' = [ordered]@{ 'LPECTD' = @('LPECTP1', 'LPECTP2') }
+    'LPTP' = [ordered]@{ 'LPTP' = @('LPTPG1', 'LPTPG2') }
 }
+$YearGpu = @{ 'ALT3' = 'Alt S3'; 'ALT4' = 'Alt S4' }   # nom de la filiere dans GPU quand il differe de la cle
 $data.years = [ordered]@{}
 foreach ($f in $Years.Keys) {
     $prev = if ($old -and $old.years) { $old.years.$f } else { $null }
     try {
-        $Filiere = $f   # lu par Get-GpuTable et Get-GroupWeek
+        $Filiere = if ($YearGpu[$f]) { $YearGpu[$f] } else { $f }   # lu par Get-GpuTable et Get-GroupWeek
+        # annee vide (pas encore publiee) : on verifie le 1er TP avant de tout telecharger
+        $vide = $true; $tp1 = @($Years[$f].Values)[0][0]
+        foreach ($w in $weeks) { if (@(Get-GroupWeek $tp1 $w).Count) { $vide = $false; break } }
+        if ($vide) { Write-Host "Annee $f : rien de publie"; continue }
         $yp = @{}
         foreach ($r in Get-GpuTable 'enseignant') { $n = (@($r.vals | Where-Object { $_ }) -join ' ').Trim(); if ($n) { $yp[$r.code] = $n } }
         $yn = @{}
