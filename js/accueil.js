@@ -47,11 +47,12 @@ function openCharte(){
 }
 
 /* ======== choix de l'année (S1 = 1re année, S3 = 2e année...) : chaque année a son espace (devoirs, annonces, discussion, messages) ======== */
-const YEAR_LBL = {S1:"1re année", S2:"1re année", S3:"2e année", S4:"2e année", S5:"3e année", S6:"3e année"};
+const YEAR_LBL = {S1:"1re année", S2:"1re année", S3:"2e année", S4:"2e année", S5:"3e année", S6:"3e année", ALT3:"2e année, alternance", ALT4:"2e année, alternance", LPBB:"Licence pro Bois", LPEC:"Licence pro EC", LPTP:"Licence pro TP"};
+const YEAR_NOM = {ALT3:"Alt S3", ALT4:"Alt S4"};   // clé de data.json -> nom affiché
 function renderYear(msg){
   const ys = ["S1", ...Object.keys(RAW?.years||{})];
   let h = `<div class="pick"><img src="icon.png" width="72" style="border-radius:16px"><h1>Ton année ?</h1><p>${msg?esc(msg):"On s'en souviendra sur ce téléphone."}</p><div class="opts">`;
-  for(const y of ys) h += `<button onclick="setYear(${jsq(y)})">${esc(y)}<small style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px">${esc(YEAR_LBL[y]||"")}</small></button>`;
+  for(const y of ys) h += `<button onclick="setYear(${jsq(y)})">${esc(YEAR_NOM[y]||y)}<small style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px">${esc(YEAR_LBL[y]||"")}</small></button>`;
   h += `</div>`;
   if(tp && annee && DATA?.events?.[tp]) h += `<div><button class="back" onclick="cancelPick()">Annuler</button></div>`;
   $("app").innerHTML = h + `</div>`;
@@ -66,10 +67,11 @@ function setYear(y){
 
 /* ======== choix du groupe ======== */
 function renderPick(){
-  const groups = DATA.groups || {};
+  const groups = DATA.groups || {}, ks = Object.keys(groups);
+  if(ks.length===1 && groups[ks[0]].length===1) return pickTp(groups[ks[0]][0]);   // un seul groupe (S6, licence pro…) : rien à choisir
   let h=`<div class="pick"><img src="icon.png" width="72" style="border-radius:16px">`;
   if(!pickTd){
-    h+=`<h1>Ton groupe ?</h1><p>${esc(PROMO)} · ${esc(YEAR_LBL[PROMO]||"")}</p><div class="opts">`;
+    h+=`<h1>Ton groupe ?</h1><p>${esc(YEAR_NOM[PROMO]||PROMO)} · ${esc(YEAR_LBL[PROMO]||"")}</p><div class="opts">`;
     for(const td of Object.keys(groups)) h+=`<button onclick="pickGroup(${jsq(td)})">${esc(tdLabel(td).replace("Groupe ",""))}</button>`;
     h+=`</div><button class="back" onclick="pickYear=true;render()">‹ Changer d'année</button>`;
   }else{
