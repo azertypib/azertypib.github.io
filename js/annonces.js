@@ -4,7 +4,7 @@
 /* ======== annonces : communes à tous les semestres ; public = promo, groupe de TD ou TP (étiquette) ; date facultative ======== */
 let annonces = store.get("ann", []);
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const audShort = g => g==="IUT" ? "Tout l'IUT" : /^S\d$/.test(g) ? "Promo "+g : !g.startsWith(PROMO) ? g.slice(0,2)+" "+(/TP/.test(g) ? tpLabel(g) : tdLabel(g)) : /TP/.test(g) ? tpLabel(g) : tdLabel(g);
+const audShort = g => g==="IUT" ? "Tout l'IUT" : g===PROMO || /^S\d$/.test(g) ? "Promo "+(YEAR_NOM[g]||g) : !g.startsWith(PROMO) ? g.slice(0,2)+" "+(/TP/.test(g) ? tpLabel(g) : tdLabel(g)) : /TP/.test(g) ? tpLabel(g) : tdLabel(g);
 // une couleur par public pour les pastilles de la discussion : promo orange, groupe bleu, TP vert
 const AUD_COL = g => g===PROMO ? "#e8833a" : /TP/.test(g) ? "#2fbf6a" : "#2e86d4";
 // sans date, une annonce disparait 1 semaine apres sa publication
@@ -94,7 +94,7 @@ function openAnn(id){
   const a = id ? annonces.find(x=>x.id===id) : null, today = ymd(new Date());
   annWho = a ? a.grp : null; annCkey = a?.ckey || null;  // formulaire remis a zero a chaque nouvelle annonce
   // on peut viser n'importe quel public : toute la promo, un groupe de TD, ou un TP
-  const all = [...(estCreateur() ? ["IUT"] : []), PROMO, ...Object.keys(DATA?.groups||{}), ...Object.values(DATA?.groups||{}).flat()];
+  const all = [...new Set([...(estCreateur() ? ["IUT"] : []), PROMO, ...Object.keys(DATA?.groups||{}), ...Object.values(DATA?.groups||{}).flat()])];   // sans doublon (S6 : promo = groupe = TP)
   const who = all.map(g=>`<button data-g="${esc(g)}" class="${g==="IUT"||g===PROMO?"all ":""}${g===annWho?"on":""}" onclick="setAnnWho(${jsq(g)})">${esc(audShort(g))}</button>`).join("");
   let h = `<div class="grab"></div><h3>${a?"Annonce":"Nouvelle annonce"}</h3>
     <label class="lbl">Pour qui ?</label><div class="who">${who}</div>
