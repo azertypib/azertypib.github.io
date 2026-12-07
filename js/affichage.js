@@ -196,8 +196,9 @@ function echelle(de, Hc, L){
     const g0=Math.max(720, ...de.slice(0,i).map(e=>m(e.e))), g1=Math.min(840, m(de[i].s));
     if(g1-g0>=30 && g1-g0>b-a){ a=g0; b=g1; } }
   if(b-a<30){ a=b=735; L=0; }
-  const k=(Hc-L)/(600-(b-a));
-  return t=>{ const x=m(t); return x<=a ? Math.max(0,(x-480)*k) : x<=b ? (a-480)*k + (x-a)/(b-a)*L : (a-480)*k + L + (x-b)*k; };
+  // journée plus longue que 8h-18h (fin à 20h, début à 7h) : même hauteur Hc, échelle resserrée
+  const S=Math.min(480, m(de[0].s)), E=Math.max(1080, ...de.map(e=>m(e.e))), k=(Hc-L)/(E-S-(b-a));
+  return t=>{ const x=m(t); return x<=a ? Math.max(0,(x-S)*k) : x<=b ? (a-S)*k + (x-a)/(b-a)*L : (a-S)*k + L + (x-b)*k; };
 }
 function dayList(d, de, Hc, B, L){
   if(!de.length){ const fin=new Date(d); fin.setDate(fin.getDate()+1); return `<div class="dbody" style="height:${Hc}px">${vide(d, fin, sameDay(d,now)?"Pas de cours aujourd'hui":"Pas de cours ce jour-là")}</div>`; }
