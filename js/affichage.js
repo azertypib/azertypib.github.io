@@ -117,7 +117,8 @@ function renderDay(all){
     for(let i=0;i<x.n;i++){ const d=new Date(x.w); d.setDate(d.getDate()+i); const on=cw && i===dayIdx;
       if(on) ci=SLOTS.length; SLOTS.push({w:x.w, i});
       const de=x.wk.filter(e=>sameDay(e.s,d)).sort((a,b)=>a.s-b.s);
-      h+=`<div class="dpanel ${on?"on":""} ${dayDone(d)?"done":""}" style="--o:${on?1:0}"><h3>${DAYS[i]} ${d.getDate()}</h3>${dayList(d, de, Hc, B, L)}</div>`; } });
+      const rc = recapSoir() && sameDay(d, new Date());
+      h+=`<div class="dpanel ${on?"on":""} ${dayDone(d)&&!rc?"done":""}" style="--o:${on?1:0}"><h3>${DAYS[i]} ${d.getDate()}${rc?`<button class="rcj" onclick="finRecap()">Revoir les cours</button>`:""}</h3>${rc ? recap(all, d, Hc) : dayList(d, de, Hc, B, L)}</div>`; } });
   return `<div class="dview" id="dview"><div class="dtrack" id="dtrack" style="--i:${ci}">${h}</div></div>`;
 }
 // jour ou semaine sans cours : les 3 barres du logo + la reprise (prochain cours connu) ; « Bonnes vacances » pendant les vacances scolaires
@@ -232,6 +233,38 @@ function dayList(d, de, Hc, B, L){
   return `<div class="dbody" style="height:${H}px"><div class="full">${full}</div><div class="sum">${sum}</div></div>`;
 }
 
+/* ======== récap du vendredi soir (18h - minuit), à la place des cours du vendredi en vue Jour ======== */
+// devoirs ajoutés depuis lundi pour soi (promo, groupe, TP) : anonyme, juste un nombre
+const partagesSemaine = () => { const l=monday(new Date()); return homework.filter(h=>new Date(h.created_at)>=l).length; };
+const devoirsTxt = n => `${n} devoir${n>1?"s":""}`;
+function recap(all, d, Hc){
+  const lun=monday(d), sam=new Date(lun); sam.setDate(sam.getDate()+5);
+  const wk=all.filter(e=>e.s>=lun && e.s<sam), dur=e=>(e.e-e.s)/36e5;
+  const hj=[0,1,2,3,4].map(i=>wk.filter(e=>(e.s.getDay()+6)%7===i).reduce((a,e)=>a+dur(e),0)), max=Math.max(...hj), tot=hj.reduce((a,b)=>a+b,0);
+  const faits=hwLive().filter(h=>done[h.id] && new Date(h.due)>=lun && new Date(h.due)<sam).length, n=partagesSemaine();
+  const fin=new Date(d); fin.setDate(fin.getDate()+1);
+  const nx=all.filter(e=>e.s>=fin).sort((a,b)=>a.s-b.s)[0];
+  const lunSuiv=new Date(lun); lunSuiv.setDate(lunSuiv.getDate()+7);
+  let suite="Pas encore publiée par l'IUT", det="", lbl="Semaine prochaine";
+  if(nx){ const l2=monday(nx.s), s2=new Date(l2); s2.setDate(s2.getDate()+5);
+    const w2=all.filter(e=>e.s>=l2 && e.s<s2), ev=w2.filter(e=>e.type==="DS" || EVAL_RE.test(e.name||"")).length;
+    if(!sameDay(l2, lunSuiv)) lbl="Reprise";   // vacances : le prochain cours n'est pas la semaine d'après
+    suite=fmtD(nx.s,{weekday:"long",day:"numeric",month:"short"}).replace(/^./,c=>c.toUpperCase())+" à "+fmtH(nx.s).replace(/^0/,"");
+    det=hFmt(w2.reduce((a,e)=>a+dur(e),0))+" de cours"+(ev?` · ${ev} évaluation${ev>1?"s":""}`:""); }
+  const J=["Lun","Mar","Mer","Jeu","Ven"];
+  return `<div class="dbody" style="height:${Hc}px"><div class="recap">
+    <div class="hd">${LOGO3}<div><b>Semaine ${isoWeek(lun)} terminée</b><span>Bon week-end !</span></div></div>
+    <div class="nums"><div style="--c:#2e86d4"><b>${hFmt(tot).replace(" h","")}</b><span>heures<br>de cours</span></div>
+      <div style="--c:#12808a"><b>${wk.length}</b><span>cours<br>&nbsp;</span></div>
+      <div style="--c:#2fbf6a"><b>${faits}</b><span>devoir${faits>1?"s":""}<br>coché${faits>1?"s":""}</span></div></div>
+    <div class="days">${hj.map((h,i)=>`<div class="${h&&h===max?"top":""}"><small>${h?hFmt(h):""}</small><i style="height:${Math.max(4,h/(max||1)*100)}%"></i><em>${J[i]}</em></div>`).join("")}</div>
+    ${n?`<p class="ent"><span>Ton groupe a partagé <b>${devoirsTxt(n)}</b> cette semaine. Merci à eux.</span></p>`:""}
+    <button class="next" onclick="finRecap(${jsq(ymd(nx ? nx.s : lunSuiv))})"><div><small>${lbl}</small><b>${esc(suite)}</b>${det?`<span>${det}</span>`:""}</div><i>Voir</i></button>
+  </div></div>`;
+}
+// on quitte le récap (bandeau = jour du prochain cours, lien = cours du vendredi) : il ne revient plus ce soir
+function finRecap(date){ store.set("recapVu", new Date().toDateString()); if(date) jumpDate(date); else render(); }
+
 /* ======== cartouches sous l'emploi du temps : Devoirs, Évaluations, Heures ; on touche pour le détail ======== */
 const dayDiff = d => { const a=new Date(); a.setHours(0,0,0,0); const b=new Date(d); b.setHours(0,0,0,0); return Math.round((b-a)/864e5); };
 const whenLbl = d => { const n=dayDiff(d); return n===0 ? "auj." : n===1 ? "demain" : n>1 && n<7 ? fmtD(new Date(d),{weekday:"short"}) : fmtD(new Date(d),{day:"numeric",month:"short"}); };
@@ -270,6 +303,7 @@ function openHwList(t){
   const live=hwLive().slice().sort((a,b)=>new Date(a.due)-new Date(b.due)), todo=live.filter(h=>!done[h.id] && new Date(h.due) > new Date()), fin=live.filter(h=>done[h.id]);
   const l = hwTabL==="todo" ? todo : fin;
   let h=`<h3>Devoirs</h3><div class="sseg"><button class="${hwTabL==="todo"?"on":""}" onclick="openHwList('todo')">À faire (${todo.length})</button><button class="${hwTabL==="done"?"on":""}" onclick="openHwList('done')">Faits (${fin.length})</button></div>`;
+  const n=partagesSemaine(); if(n) h+=`<p class="hw-ent"><span><b>${devoirsTxt(n)}</b> partagé${n>1?"s":""} par ton groupe cette semaine. Merci à eux.</span></p>`;
   if(!l.length) h+=`<div class="empty">${hwTabL==="todo"?"Rien à faire. Touche un cours pour ajouter un devoir.":"Aucun devoir coché pour l'instant."}</div>`;
   l.forEach(x=>{ h+=`<div class="hwl${done[x.id]?" fait":""}" style="${colors(x.code)}"><input type="checkbox" class="ck" ${done[x.id]?"checked":""} onclick="hwCoche(${x.id}, this.checked, this)" aria-label="Fait">
     <div class="tx" onclick="closeSheet(); allerA(${jsq(x.ckey)})"><b>${esc(x.code)}</b><p>${esc(x.texte)}</p></div><span class="when">${esc(whenLbl(x.due))}</span></div>`; });
