@@ -46,7 +46,13 @@ let notes = store.get("notes", {});
 const noteBadge = key => notes[key] ? `<span class="hw me${hwFor(key).length?" sh":""}" title="Ma note">${ICO_PEN}</span>` : "";
 function saveNote(v){ if(!sheetKey || !membre()) return; v = v.trim().slice(0, 1000); notes[sheetKey] = v; store.set("notes", notes); }   // "" = note effacée (se propage aux autres appareils)
 function setCourseDone(v){ hwFor(sheetKey).forEach(x=>{ if(v) done[x.id]=true; else delete done[x.id]; }); store.set("done", done); render(); openSheet(sheetKey,true); }
-function toggleDone(id, v){ if(v) done[id]=true; else delete done[id]; store.set("done", done); render(); if(sheetKey) openSheet(sheetKey,true); }
+// on vient de cocher : la ligne passe au vert, se barre, puis glisse avant de disparaître de la liste (sinon on croit à un bug)
+function cocheVisible(el, fin){
+  const row = el?.closest(".hwitem,.hwl");
+  if(!row || matchMedia("(prefers-reduced-motion: reduce)").matches){ fin(); return; }
+  row.classList.add("coche"); el.disabled = true; toast("Devoir fait ✓"); setTimeout(fin, 900);
+}
+function toggleDone(id, v, el){ if(v && el) return cocheVisible(el, ()=>toggleDone(id, v)); if(v) done[id]=true; else delete done[id]; store.set("done", done); render(); if(sheetKey) openSheet(sheetKey,true); }
 
 /* ======== groupes ======== */
 // nom court d'un groupe : S1TP3 -> TP3, S1A -> A, LPECTP1 -> TP1 ; un groupe seul (S6, LPBB, ALT) garde son nom
