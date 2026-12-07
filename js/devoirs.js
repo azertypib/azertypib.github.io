@@ -45,7 +45,8 @@ function hwBadge(key){
 let notes = store.get("notes", {});
 const noteBadge = key => notes[key] ? `<span class="hw me${hwFor(key).length?" sh":""}" title="Ma note">${ICO_PEN}</span>` : "";
 function saveNote(v){ if(!sheetKey || !membre()) return; v = v.trim().slice(0, 1000); notes[sheetKey] = v; store.set("notes", notes); }   // "" = note effacée (se propage aux autres appareils)
-function setCourseDone(v){ hwFor(sheetKey).forEach(x=>{ if(v) done[x.id]=true; else delete done[x.id]; }); store.set("done", done); render(); openSheet(sheetKey,true); }
+function setCourseDone(v){ hwFor(sheetKey).forEach(x=>{ if(v) done[x.id]=true; else delete done[x.id]; }); store.set("done", done); render(); openSheet(sheetKey,true);
+  if(!MOINS_ANIM.matches) document.querySelector("#sheet .hwbtn")?.classList.add("bloop"); }   // le bouton est redessiné : on rejoue un « bloop » sur le nouveau
 // on vient de cocher : la ligne passe au vert, se barre, puis glisse avant de disparaître de la liste (sinon on croit à un bug)
 function cocheVisible(el, fin){
   const row = el?.closest(".hwitem,.hwl");
