@@ -414,3 +414,9 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;display:flex;justify-co
   @keyframes masque{from{clip-path:circle(0 at 50% 55%)}to{clip-path:circle(75% at 50% 55%)}}
   html:not(.calme) .vide svg,.wel .hd img,.acc>img{animation:masque .6s cubic-bezier(.2,.8,.2,1)}
 }
+/* devoir coché : pop vert de la case, texte barré, puis la ligne glisse et s'efface (cocheVisible, 900 ms) */
+.hwitem.coche,.hwl.coche{background:color-mix(in srgb,var(--ok) 16%,var(--panel));animation:cocheSort .35s ease-in .55s forwards}
+.coche .ck{animation:cochePop .35s ease-out}
+.coche .tx,.coche b,.coche p{text-decoration:line-through;color:var(--muted)}
+@keyframes cochePop{50%{transform:scale(1.35)}}
+@keyframes cocheSort{to{opacity:0;transform:translateX(28px)}}
