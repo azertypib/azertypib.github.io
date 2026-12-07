@@ -262,14 +262,14 @@ function renderTiles(all){
 }
 let hwTabL = "todo";
 function sheetOpen(h, fin){ sheetKey=null; annOpen=true; $("sheet").innerHTML=`<div class="grab"></div>${h}${fin?`<div class="row"><button class="btn dark" onclick="closeSheet()">${fin}</button></div>`:""}`; $("sheet").classList.add("open"); $("veil").style.display="block"; }
-function hwCoche(id, v){ if(v) done[id]=true; else delete done[id]; store.set("done", done); render(); openHwList(); }
+function hwCoche(id, v, el){ if(v && el) return cocheVisible(el, ()=>hwCoche(id, v)); if(v) done[id]=true; else delete done[id]; store.set("done", done); render(); openHwList(); }
 function openHwList(t){
   if(t) hwTabL=t;
   const live=hwLive().slice().sort((a,b)=>new Date(a.due)-new Date(b.due)), todo=live.filter(h=>!done[h.id] && new Date(h.due) > new Date()), fin=live.filter(h=>done[h.id]);
   const l = hwTabL==="todo" ? todo : fin;
   let h=`<h3>Devoirs</h3><div class="sseg"><button class="${hwTabL==="todo"?"on":""}" onclick="openHwList('todo')">À faire (${todo.length})</button><button class="${hwTabL==="done"?"on":""}" onclick="openHwList('done')">Faits (${fin.length})</button></div>`;
   if(!l.length) h+=`<div class="empty">${hwTabL==="todo"?"Rien à faire. Touche un cours pour ajouter un devoir.":"Aucun devoir coché pour l'instant."}</div>`;
-  l.forEach(x=>{ h+=`<div class="hwl${done[x.id]?" fait":""}" style="${colors(x.code)}"><input type="checkbox" class="ck" ${done[x.id]?"checked":""} onclick="hwCoche(${x.id}, this.checked)" aria-label="Fait">
+  l.forEach(x=>{ h+=`<div class="hwl${done[x.id]?" fait":""}" style="${colors(x.code)}"><input type="checkbox" class="ck" ${done[x.id]?"checked":""} onclick="hwCoche(${x.id}, this.checked, this)" aria-label="Fait">
     <div class="tx" onclick="closeSheet(); allerA(${jsq(x.ckey)})"><b>${esc(x.code)}</b><p>${esc(x.texte)}</p></div><span class="when">${esc(whenLbl(x.due))}</span></div>`; });
   sheetOpen(h);
 }
