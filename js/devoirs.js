@@ -52,6 +52,12 @@ function toggleDone(id, v){ if(v) done[id]=true; else delete done[id]; store.set
 // nom court d'un groupe : S1TP3 -> TP3, S1A -> A, LPECTP1 -> TP1 ; un groupe seul (S6, LPBB, ALT) garde son nom
 const tpLabel = g => g.replace(/^(S\d|LP[A-Z]{2})(?=.)/,"").replace(/(?<=[A-Z0-9])et(?=[A-Z])/g," et ");   // BATetTP1 -> BAT et TP1
 const tdLabel = g => "Groupe " + tpLabel(g);
+// les 2 lignes du carré « groupe » (48 px) : A / TP1 ; parcours « TP2 et RAPEBet » -> RAPEB / TP2 ; groupe seul (LPBB) -> LPBB
+function carre(t){
+  const td = tdLabel(tdOf(t)).replace("Groupe ",""), p = tpLabel(t), m = p.match(/^(.*?) et (.*)$/);
+  if(m){ const a = m[1], b = m[2].replace(/et$/,""); return /^TP\d/.test(a) ? [b, a] : [a, b]; }
+  return td === p || td.length > 4 ? [p, ""] : [td, p];
+}
 let PROMO = annee || "S1";   // la promo = l'année choisie (S1, S3) : devoirs et discussion restent dans l'année ; annonces, messages au créateur et dons sont communs
 // publics dont on voit les devoirs : la promo, son groupe de TD, son TP
 const audiences = () => [PROMO, tdOf(tp), tp].filter(Boolean);
