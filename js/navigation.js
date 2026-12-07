@@ -157,15 +157,19 @@ async function saveNew(){
 async function saveEdit(id){ const t=$("edtx").value.trim(); if(!t) return; editing=null; await patchHw(id,{texte:t},"Devoir modifié"); }
 async function delHw(id){ if(!confirm("Supprimer ce devoir pour tout le TP ?")) return; await patchHw(id,{deleted:true},"Devoir supprimé"); }
 $("veil").onclick=closeSheet;
-// téléphone : glisser la fiche vers le bas pour la fermer (depuis le haut de la fiche, ou n'importe où quand elle est remontée tout en haut)
-(() => { const sh=$("sheet"); let y0=null, dy=0, t0=0;
-  sh.addEventListener("touchstart", e=>{ y0 = innerWidth<760 && e.touches.length===1 && sh.scrollTop<=0 && !e.target.closest("textarea,select") ? e.touches[0].clientY : null; dy=0; t0=Date.now(); }, {passive:true});
-  sh.addEventListener("touchmove", e=>{ if(y0===null) return; dy = e.touches[0].clientY-y0;
+// téléphone : glisser vers le bas pour fermer la fiche, depuis la fiche (remontée tout en haut) ou depuis le fond flou
+(() => { const sh=$("sheet"), veil=$("veil"); let y0=null, dy=0, t0=0;
+  const debut = (e, flou) => { y0 = innerWidth<760 && e.touches.length===1 && (flou || sh.scrollTop<=0) && !e.target.closest("textarea,select") ? e.touches[0].clientY : null; dy=0; t0=Date.now(); };
+  sh.addEventListener("touchstart", e=>debut(e, false), {passive:true});
+  veil.addEventListener("touchstart", e=>debut(e, true), {passive:true});
+  const glisse = e=>{ if(y0===null) return; dy = e.touches[0].clientY-y0;
     if(dy<=0){ y0=null; sh.style.transition=""; sh.style.transform=""; return; }   // vers le haut = on fait défiler la fiche normalement
-    if(e.cancelable) e.preventDefault(); sh.style.transition="none"; sh.style.transform=`translateY(${dy}px)`; }, {passive:false});
+    if(e.cancelable) e.preventDefault(); sh.style.transition="none"; sh.style.transform=`translateY(${dy}px)`; };
+  sh.addEventListener("touchmove", glisse, {passive:false});
   const fin = () => { if(y0===null) return; y0=null; sh.style.transition="";
     if(dy>100 || (dy>40 && Date.now()-t0<250)){ sh.style.transform="translateY(105%)"; closeSheet(); setTimeout(()=>{ sh.style.transform=""; }, 260); }
     else sh.style.transform=""; dy=0; };
   sh.addEventListener("touchend", fin); sh.addEventListener("touchcancel", fin);
-  $("veil").addEventListener("touchmove", e=>{ if(e.cancelable) e.preventDefault(); }, {passive:false});
+  veil.addEventListener("touchmove", e=>{ if(e.cancelable) e.preventDefault(); glisse(e); }, {passive:false});   // le fond ne fait jamais défiler la page
+  veil.addEventListener("touchend", fin); veil.addEventListener("touchcancel", fin);
 })();
