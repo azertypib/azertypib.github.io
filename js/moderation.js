@@ -50,11 +50,14 @@ function clean(s, lieu){
 const DEV = store.get("dev") || (()=>{ const d = crypto.randomUUID(); store.set("dev", d); return d; })();
 // un 2e envoi le même jour est refusé (409, clé device+jour) : voulu, sans droit de lecture pour anon
 function track(nouveau){
+  if(nouveau) store.set("nouv", 1);
+  if(!tp) return;   // la charte vient avant le choix du TP : on attend le TP, sinon la ligne du jour part en « TP ? » (non modifiable)
   const jour = ymd(new Date());
-  if(!nouveau && store.get("ping")===jour) return;
+  if(store.get("ping")===jour) return;
   store.set("ping", jour);
+  const n = !!store.get("nouv"); store.set("nouv", 0);
   fetch(`${SUPA_URL}/rest/v1/connexions`, {method:"POST", headers:hdr({Prefer:"return=minimal"}),
-    body:JSON.stringify({device:DEV, jour, tp:tp||null, nouveau})}).catch(()=>{});
+    body:JSON.stringify({device:DEV, jour, tp, nouveau:n})}).catch(()=>{});
 }
 function report(lieu, texte){
   fetch(`${SUPA_URL}/rest/v1/alertes`, {method:"POST", headers:hdr({Prefer:"return=minimal"}),
