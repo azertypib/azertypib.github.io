@@ -49,8 +49,9 @@ function setCourseDone(v){ hwFor(sheetKey).forEach(x=>{ if(v) done[x.id]=true; e
 function toggleDone(id, v){ if(v) done[id]=true; else delete done[id]; store.set("done", done); render(); if(sheetKey) openSheet(sheetKey,true); }
 
 /* ======== groupes ======== */
-const tdLabel = g => "Groupe " + g.replace(/^S\d/,"");
-const tpLabel = g => g.replace(/^S\d/,"");
+// nom court d'un groupe : S1TP3 -> TP3, S1A -> A, LPECTP1 -> TP1 ; un groupe seul (S6, LPBB, ALT) garde son nom
+const tpLabel = g => g.replace(/^(S\d|LP[A-Z]{2})(?=.)/,"").replace(/(?<=[A-Z0-9])et(?=[A-Z])/g," et ");   // BATetTP1 -> BAT et TP1
+const tdLabel = g => "Groupe " + tpLabel(g);
 let PROMO = annee || "S1";   // la promo = l'année choisie (S1, S3) : devoirs et discussion restent dans l'année ; annonces, messages au créateur et dons sont communs
 // publics dont on voit les devoirs : la promo, son groupe de TD, son TP
 const audiences = () => [PROMO, tdOf(tp), tp].filter(Boolean);
