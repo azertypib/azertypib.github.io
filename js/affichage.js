@@ -38,7 +38,7 @@ function render(){
       ${HW_ON?`<button class="sq" onclick="openFeedback()" aria-label="Messages au créateur">${ICON_MSG}${retNew()?`<span class="cnt">${retNew()}</span>`:""}</button>`:""}
       <button class="sq" onclick="openParams()" aria-label="Paramètres">${ICON_GEAR}</button>
       ${HW_ON?`<button class="sq" onclick="openChat()" aria-label="Annonces et discussion">${ICON_CHAT}${chatBadges()}</button>`:""}
-      <button class="sq" onclick="startPick()" aria-label="Changer de groupe">${esc(tdLabel(tdOf(tp)).replace("Groupe ",""))}<small>${esc(tpLabel(tp))}</small></button>
+      <button class="sq${carre(tp)[0].length>2?" long":""}" onclick="startPick()" aria-label="Changer de groupe">${esc(carre(tp)[0])}<small>${esc(carre(tp)[1])}</small></button>
     </header>
     <div class="bar">
       <button class="btn nav" onclick="step(-1)" aria-label="Précédent">${ICON_PREV}</button>
