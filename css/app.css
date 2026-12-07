@@ -425,3 +425,30 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;display:flex;justify-co
 /* « bloop » du bouton « Marquer le devoir comme fait » (setCourseDone) : petit rebond */
 .hwbtn.bloop{animation:bloop .42s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bloop{0%{transform:scale(.9)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+/* récap du vendredi soir : la fiche du jour a 13 px sur les côtés et 11 px en bas -> 2 px en bas ici = 13 px partout */
+.recap{height:100%;display:flex;flex-direction:column;gap:12px;padding:0 0 2px}
+.recap .hd{display:flex;align-items:center;gap:12px}
+.recap .hd svg{width:42px;height:34px;flex:none}
+.recap .hd b{display:block;font-size:18px}
+.recap .hd span{color:var(--muted);font-size:13.5px}
+.recap .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.recap .nums div{border-radius:12px;padding:8px;text-align:center;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.recap .nums b{display:block;font-size:24px;line-height:1.1;color:var(--c)}
+.recap .nums span{display:block;font-size:11.5px;line-height:1.2;color:var(--muted);font-weight:600}
+.recap .days{flex:1;min-height:70px;display:flex;align-items:flex-end;gap:8px}
+.recap .days div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.recap .days i{display:block;width:100%;max-width:46px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#12808a,#0d2a47)}
+.recap .days div.top i{background:linear-gradient(180deg,#2fbf6a,#12808a)}
+.recap .days em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted)}
+.recap .days small{font-size:12px;font-weight:700}
+.recap .ent{margin:0;font-size:13.5px;line-height:1.4;display:flex;gap:9px;align-items:flex-start}
+.recap .ent::before,.hw-ent::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#2fbf6a;margin-top:6px}
+.recap .next{width:100%;border:0;font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:12px;color:#fff;background:linear-gradient(90deg,#0d2a47,#12808a);display:flex;align-items:stretch;gap:12px}
+.recap .next div{flex:1}
+.recap .next small{display:block;font-size:11.5px;opacity:.8;font-weight:600}
+.recap .next b{display:block;font-size:14px}
+.recap .next span{font-size:12.5px;opacity:.9}
+.recap .next i{font-style:normal;display:flex;align-items:center;border-radius:9px;padding:0 14px;font-weight:700;font-size:13px;background:rgba(255,255,255,.16)}
+.rcj{float:right;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:#12808a;cursor:pointer}
+.hw-ent{display:flex;gap:9px;align-items:flex-start;margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.hw-ent b{color:var(--ink,inherit)}
