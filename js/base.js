@@ -49,7 +49,9 @@ let homework = store.get("hw", []);           // devoirs partages du TP (cache l
 let done = store.get("done", {});              // coches personnelles : { idDevoir: true }
 let now = new Date();
 // jour affiché à l'ouverture : aujourd'hui, ou le jour de cours suivant après 18h (vendredi 18h, samedi, dimanche → lundi)
-function startDay(){ const d=new Date(); d.setHours(12,0,0,0); if(new Date().getHours()>=18) d.setDate(d.getDate()+1); while(d.getDay()===0||d.getDay()===6) d.setDate(d.getDate()+1); return d; }
+// sauf le vendredi de 18h à minuit : on reste sur vendredi, qui affiche le récap de la semaine (tant qu'on ne l'a pas quitté)
+const recapSoir = () => { const n=new Date(); return n.getDay()===5 && n.getHours()>=18 && store.get("recapVu")!==n.toDateString(); };
+function startDay(){ const d=new Date(); d.setHours(12,0,0,0); if(new Date().getHours()>=18 && !recapSoir()) d.setDate(d.getDate()+1); while(d.getDay()===0||d.getDay()===6) d.setDate(d.getDate()+1); return d; }
 let week = monday(startDay());
 let dayIdx = (startDay().getDay()+6)%7;
 let pickStep = null, pickTd = null, pickYear = false;
