@@ -64,7 +64,7 @@ function carre(t){
   if(m){ const a = m[1], b = m[2].replace(/et$/,""); return /^TP\d/.test(a) ? [b, a] : [a, b]; }
   return td === p || td.length > 4 ? [p, ""] : [td, p];
 }
-let PROMO = annee || "S1";   // la promo = l'année choisie (S1, S3) : devoirs et discussion restent dans l'année ; annonces, messages au créateur et dons sont communs
+let PROMO = annee || "S1";   // la promo = l'année choisie (S1, S3, S5…) : devoirs et discussion restent dans l'année ; annonces, messages au créateur et dons sont communs
 // publics dont on voit les devoirs : la promo, son groupe de TD, son TP
 const audiences = () => [PROMO, tdOf(tp), tp].filter(Boolean);
 const audLabel = g => g==="IUT" ? "tout l'IUT" : g===PROMO ? "toute la promo" : /TP/.test(g) ? "le "+tpLabel(g) : "tout le groupe "+tpLabel(g);
