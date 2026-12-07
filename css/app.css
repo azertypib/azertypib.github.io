@@ -55,7 +55,8 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .sq{position:relative;width:48px;height:48px;flex:none;border:1px solid var(--line);background:var(--panel);border-radius:12px;
   font-size:19px;font-weight:800;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--shadow)}
 .sq small{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
-.sq.long{font-size:11px;letter-spacing:-.02em;padding:0;overflow:hidden}   /* nom de parcours ou de licence pro (RAPEB, LPBB) */
+.sq.long{font-size:14px;letter-spacing:-.01em;padding:0;overflow:hidden}   /* TP de parcours ou licence pro (TP2, LPBB) */
+.sq.long small{font-size:9.5px;letter-spacing:-.02em}
 .sq .cnt{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .ttl h1{white-space:nowrap}
 @media (max-width:420px){ header{gap:6px} .sq{width:42px;height:42px} .ban{height:42px;margin-right:2px;gap:1px;padding:0 14px 0 0} .ban .tel b{font-size:13.5px} .ban .tel span{font-size:10.5px} .bar{gap:5px;--h2:48px} .bar .nav{width:34px} .links{height:42px} .ttl h1{font-size:17px} .ttl div{font-size:11.5px} .seg span{padding:0 8px} }
