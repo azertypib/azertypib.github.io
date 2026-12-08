@@ -329,7 +329,7 @@ function openParams(){
     : !notifOk() ? `<p class="note" style="margin:0">Ce navigateur ne gère pas les notifications.</p>`
     : actif ? notifToggles()
     : `<button class="btn dark" style="width:100%;height:44px" onclick="notifActiver().then(ok=>ok?openNotifChoix():openParams())">Activer les notifications</button>`;
-  sheetOpen(`<h3>Paramètres</h3><div class="psec"><h4>Thème</h4><div class="themes"><button class="${theme==="dark"?"on":""}" onclick="setTheme('dark')">Sombre</button><button class="${theme!=="dark"?"on":""}" onclick="setTheme('light')">Clair</button></div></div>
+  sheetOpen(`<h3>Paramètres</h3><div class="psec"><h4>Me partager</h4><button class="btn dark" onclick="pubVoir()">Revoir l'affiche</button></div><div class="psec"><h4>Thème</h4><div class="themes"><button class="${theme==="dark"?"on":""}" onclick="setTheme('dark')">Sombre</button><button class="${theme!=="dark"?"on":""}" onclick="setTheme('light')">Clair</button></div></div>
     <div class="psec" ${membre() ? "" : "hidden"}><h4>Notifications</h4>${nt}<p class="note" style="margin:8px 0 0">Sur iPhone, les notifications marchent seulement dans l'appli installée sur l'écran d'accueil (iOS 16.4 ou plus récent), pas dans le site ouvert dans Safari.</p></div>
     <div id="cptbloc" class="psec"><h4>Ton compte</h4></div>
     <div class="psec"><h4>La charte</h4><p>Les règles de l'appli et ce que tu peux faire avec.</p>
