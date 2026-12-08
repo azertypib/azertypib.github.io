@@ -16,3 +16,5 @@ loadData = uneFois(loadData); loadHw = uneFois(loadHw); loadAnn = uneFois(loadAn
 setTimeout(()=>document.documentElement.classList.add("calme"), 1500);   // les apparitions animées ne jouent qu'à l'ouverture, pas à chaque redessin
 render(); loadData(); loadHw(); loadAnn(); loadFb(); loadChat(); loadSupport(); loadEtat(); createurMaj();
 { let n = 0; const t = setInterval(()=>{ if(++n > 24 || notifDemande()) clearInterval(t); }, 5000); setTimeout(notifDemande, 3000); }
+// l'affiche arrive 1,5 s après l'ouverture (on la voit apparaître), avant la question des notifications (3 s)
+{ let n = 0; const t = setInterval(()=>{ if(++n > 60 || pubDemande()) clearInterval(t); }, 5000); setTimeout(()=>{ if(pubDemande()) clearInterval(t); }, 1500); }
