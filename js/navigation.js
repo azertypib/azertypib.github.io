@@ -102,7 +102,7 @@ async function shareLink(){
 // renvoie true quand c'est réglé (affichée ou déjà vue) ; false = réessayer plus tard (accueil, autre fenêtre ouverte…)
 function pubDemande(){
   if(store.get("pubVue") || $("pub").classList.contains("on")) return true;
-  if(!tp || cptVue || ferme || $("app").querySelector(".wel,.pick") || document.querySelector("#inst.on,#maint.on,#warn.on,#ntf.on,.sheet.open")) return false;
+  if(!tp || cptVue || (ferme && !estCreateur()) || $("app").querySelector(".wel,.pick") || document.querySelector("#inst.on,#maint.on,#warn.on,#ntf.on,.sheet.open")) return false;
   $("pub").classList.add("on"); const im=$("pub").querySelector("img"); im.complete ? pubTaille() : im.onload=pubTaille;
   // « J'ai lu » bloqué 5 s : on prend le temps de lire au lieu de fermer sans regarder
   const b=$("pubok"); let s=5; b.disabled=true; b.textContent=`J'ai lu (${s})`;
