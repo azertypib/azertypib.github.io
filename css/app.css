@@ -461,8 +461,8 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;display:flex;justify-co
 #pub img{display:block;width:100%;height:auto;min-height:0;flex:0 1 auto;margin:0 auto;border-radius:12px;object-fit:contain}
 #pub .pubb{display:flex;gap:14px}#pub .btn{flex:1;height:46px}
 @media (prefers-reduced-motion:no-preference){
-  /* gros bloop : le fond se floute d'abord, puis la fenêtre jaillit (de 30 % à 110 %), rebondit et se pose ; affiche, avis « Modifications », alertes */
-  @keyframes pubIn{0%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.1)}65%{transform:scale(.94)}82%{transform:scale(1.03)}100%{transform:none}}
+  /* gros bloop : le fond se floute d'abord, puis la fenêtre grossit (de 30 % à 110 %) et se pose, un seul boum ; affiche, avis « Modifications », alertes */
+  @keyframes pubIn{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.1)}100%{transform:none}}
   #pub.on,#maint.on,#warn.on{animation:voile .3s}
-  #pub.on>div,#maint.on>div,#warn.on>div{animation:pubIn .85s cubic-bezier(.3,1.3,.5,1) .15s both}
+  #pub.on>div,#maint.on>div,#warn.on>div{animation:pubIn .6s ease-out .15s both}
 }
