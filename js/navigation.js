@@ -198,3 +198,22 @@ $("veil").onclick=closeSheet;
   veil.addEventListener("touchmove", e=>{ if(e.cancelable) e.preventDefault(); glisse(e); }, {passive:false});   // le fond ne fait jamais défiler la page
   veil.addEventListener("touchend", fin); veil.addEventListener("touchcancel", fin);
 })();
+// fenêtres posées devant l'écran (affiche, avis, alerte, installation) : on contrôle la fenêtre, jamais la page floue derrière.
+// Glisser vers le bas n'importe où (fenêtre ou fond flou) ou toucher le fond = fermer ; l'affiche reste fermée pendant son décompte de 5 s.
+(() => {
+  const fermer = id => id==="pub" ? pubFin() : $(id).classList.remove("on");
+  const bloque = id => id==="pub" && $("pubok").disabled;
+  ["pub","maint","warn","inst"].forEach(id => { const o=$(id), box=o.firstElementChild; let y0=null, dy=0, t0=0;
+    // à chaque ouverture, on efface les traces d'un glisser précédent (sinon plus de boum)
+    new MutationObserver(()=>{ if(o.classList.contains("on")) box.style.animation=box.style.transition=box.style.transform=box.style.opacity=""; }).observe(o, {attributes:true, attributeFilter:["class"]});
+    o.addEventListener("click", e=>{ if(e.target===o && !bloque(id)) fermer(id); });
+    o.addEventListener("touchstart", e=>{ y0 = e.touches.length===1 ? e.touches[0].clientY : null; dy=0; t0=Date.now(); }, {passive:true});
+    o.addEventListener("touchmove", e=>{ if(e.cancelable) e.preventDefault(); if(y0===null) return;   // le fond ne défile jamais
+      dy=Math.max(0, e.touches[0].clientY-y0); box.style.animation="none"; box.style.transition="none"; box.style.transform=`translateY(${bloque(id) ? dy/4 : dy}px)`; }, {passive:false});
+    const fin = () => { if(y0===null) return; y0=null; box.style.transition="transform .25s ease-out, opacity .25s";
+      if(!bloque(id) && (dy>100 || (dy>40 && Date.now()-t0<250))){ box.style.transform="translateY(60vh)"; box.style.opacity="0";
+        setTimeout(()=>{ fermer(id); box.style.animation=box.style.transition=box.style.transform=box.style.opacity=""; }, 250); }
+      else box.style.transform=""; dy=0; };
+    o.addEventListener("touchend", fin); o.addEventListener("touchcancel", fin);
+  });
+})();
