@@ -13,12 +13,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png?l">
 <link rel="icon" type="image/png" href="icon.png?l">
-<link rel="stylesheet" href="css/app.css?v=2026-12-07h">
+<link rel="stylesheet" href="css/app.css?v=2026-12-08a">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <div class="veil" id="veil"></div>
 <div id="inst" role="alertdialog" aria-modal="true" aria-labelledby="insth"><div><img src="icon.png" alt="EDT"><h3 id="insth">Ouvre l'appli depuis ton écran d'accueil</h3><p id="instp"></p><button class="btn dark" style="width:100%;height:44px" onclick="$('inst').classList.remove('on')">J'ai compris</button></div></div>
+<div id="pub" role="alertdialog" aria-modal="true" aria-labelledby="pubh"><div><h3 id="pubh">Fais-moi voyager</h3><p>Plus on est nombreux, plus les devoirs et les annonces sont complets. Fais une capture de cette affiche et partage-la : en story, dans ton groupe de classe, à un pote.</p><img src="affiche.png" alt="Affiche de l'appli : Où t'as cours ? Ouvre l'appli. azertypib.github.io"><div class="pubb"><button class="btn" id="pubok" disabled onclick="pubFin()">J'ai lu</button><button class="btn dark" onclick="pubPartager()">Partager</button></div></div></div>
 <div id="ntf" role="alertdialog" aria-modal="true" aria-labelledby="ntfh"><div><img src="icon.png" alt="EDT"><h3 id="ntfh">Recevoir des notifications ?</h3><p style="font-size:13px;color:var(--muted);margin:-6px 0 14px">Sur iPhone : seulement dans l'appli installée sur l'écran d'accueil (iOS 16.4 ou plus), pas dans le site Safari.</p><button class="btn dark" style="width:100%;height:46px" onclick="notifOui()">Oui, activer</button><button class="btn" style="width:100%;height:46px;margin-top:8px" onclick="notifNon()">Non</button></div></div>
 <div id="maint" role="alertdialog" aria-modal="true" aria-labelledby="mainth"><div><img src="icon.png" alt="EDT"><h3 id="mainth"></h3><p id="maintp"></p><button class="btn dark" style="width:100%;height:44px" onclick="$('maint').classList.remove('on')">J'ai compris</button></div></div>
 <div id="warn" role="alertdialog" aria-modal="true" aria-labelledby="warnh"><div><h3 id="warnh">Attention</h3>
@@ -27,19 +28,19 @@
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
 
-<script>const APP_V = "2026-12-07h";   // version : à changer à chaque mise en ligne (ici ET dans les ?v= ci-dessous)</script>
-<script src="js/base.js?v=2026-12-07h"></script>
-<script src="js/devoirs.js?v=2026-12-07h"></script>
-<script src="js/affichage.js?v=2026-12-07h"></script>
-<script src="js/notifications.js?v=2026-12-07h"></script>
-<script src="js/annonces.js?v=2026-12-07h"></script>
-<script src="js/messages.js?v=2026-12-07h"></script>
-<script src="js/moderation.js?v=2026-12-07h"></script>
-<script src="js/accueil.js?v=2026-12-07h"></script>
-<script src="js/navigation.js?v=2026-12-07h"></script>
-<script src="js/compte.js?v=2026-12-07h"></script>
-<script src="js/etat-site.js?v=2026-12-07h"></script>
-<script src="js/animations.js?v=2026-12-07h"></script>
-<script src="js/demarrage.js?v=2026-12-07h"></script>
+<script>const APP_V = "2026-12-08a";   // version : à changer à chaque mise en ligne (ici ET dans les ?v= ci-dessous)</script>
+<script src="js/base.js?v=2026-12-08a"></script>
+<script src="js/devoirs.js?v=2026-12-08a"></script>
+<script src="js/affichage.js?v=2026-12-08a"></script>
+<script src="js/notifications.js?v=2026-12-08a"></script>
+<script src="js/annonces.js?v=2026-12-08a"></script>
+<script src="js/messages.js?v=2026-12-08a"></script>
+<script src="js/moderation.js?v=2026-12-08a"></script>
+<script src="js/accueil.js?v=2026-12-08a"></script>
+<script src="js/navigation.js?v=2026-12-08a"></script>
+<script src="js/compte.js?v=2026-12-08a"></script>
+<script src="js/etat-site.js?v=2026-12-08a"></script>
+<script src="js/animations.js?v=2026-12-08a"></script>
+<script src="js/demarrage.js?v=2026-12-08a"></script>
 </body>
 </html>
