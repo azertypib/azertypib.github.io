@@ -118,7 +118,7 @@ function pubVoir(){ closeSheet(); $("pub").classList.add("on"); const b=$("pubok
 function pubFin(){ $("pub").classList.remove("on"); store.set("pubVue", 1); }
 // partage l'image elle-même quand le téléphone sait le faire, sinon le lien
 async function pubPartager(){
-  try{ const f=new File([await (await fetch("affiche.png")).blob()], "edt-iut.png", {type:"image/png"});
+  try{ const f=new File([await (await fetch($("pub").querySelector("img").src)).blob()], "edt-iut.png", {type:"image/png"});
     if(navigator.canShare?.({files:[f]})){ await navigator.share({files:[f], text:"L'emploi du temps du Génie civil : "+location.href.split("?")[0].split("#")[0]}); return; } }catch(e){ if(e?.name==="AbortError") return; }
   shareLink();
 }
