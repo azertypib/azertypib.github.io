@@ -98,6 +98,29 @@ async function shareLink(){
   else { await navigator.clipboard?.writeText(url); toast("Lien copié"); }
 }
 
+/* ======== fenêtre « Fais-moi voyager » : l'affiche, montrée une seule fois à chacun ======== */
+// renvoie true quand c'est réglé (affichée ou déjà vue) ; false = réessayer plus tard (accueil, autre fenêtre ouverte…)
+function pubDemande(){
+  if(store.get("pubVue") || $("pub").classList.contains("on")) return true;
+  if(!tp || cptVue || ferme || $("app").querySelector(".wel,.pick") || document.querySelector("#inst.on,#maint.on,#warn.on,#ntf.on,.sheet.open")) return false;
+  $("pub").classList.add("on"); const im=$("pub").querySelector("img"); im.complete ? pubTaille() : im.onload=pubTaille;
+  // « J'ai lu » bloqué 5 s : on prend le temps de lire au lieu de fermer sans regarder
+  const b=$("pubok"); let s=5; b.disabled=true; b.textContent=`J'ai lu (${s})`;
+  const t=setInterval(()=>{ if(--s>0) b.textContent=`J'ai lu (${s})`; else { clearInterval(t); b.disabled=false; b.textContent="J'ai lu"; } }, 1000);
+  return true;
+}
+// écran peu haut (PC) : l'affiche rétrécit ; la fenêtre se resserre à sa largeur pour garder 20 px tout autour (offset* : mesure non faussée par le bloop)
+function pubTaille(){ const D=$("pub").firstElementChild, im=D.querySelector("img"); if(!$("pub").classList.contains("on")) return; D.style.width="";
+  for(let i=0;i<3;i++){ const w=im.offsetHeight*im.naturalWidth/im.naturalHeight; if(!im.naturalWidth || w>=im.offsetWidth-1) break; D.style.width=Math.floor(w+40)+"px"; } }
+addEventListener("resize", pubTaille);
+function pubFin(){ $("pub").classList.remove("on"); store.set("pubVue", 1); }
+// partage l'image elle-même quand le téléphone sait le faire, sinon le lien
+async function pubPartager(){
+  try{ const f=new File([await (await fetch("affiche.png")).blob()], "edt-iut.png", {type:"image/png"});
+    if(navigator.canShare?.({files:[f]})){ await navigator.share({files:[f], text:"L'emploi du temps du Génie civil : "+location.href.split("?")[0].split("#")[0]}); return; } }catch(e){ if(e?.name==="AbortError") return; }
+  shareLink();
+}
+
 /* ======== fiche d'un cours ======== */
 // toutes les infos connues sur un cours, en liste "libelle : valeur"
 function facts(e){
