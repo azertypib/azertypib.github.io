@@ -113,6 +113,8 @@ function pubDemande(){
 function pubTaille(){ const D=$("pub").firstElementChild, im=D.querySelector("img"); if(!$("pub").classList.contains("on")) return; D.style.width="";
   for(let i=0;i<3;i++){ const w=im.offsetHeight*im.naturalWidth/im.naturalHeight; if(!im.naturalWidth || w>=im.offsetWidth-1) break; D.style.width=Math.floor(w+40)+"px"; } }
 addEventListener("resize", pubTaille);
+// rouverte depuis Paramètres : sans attente
+function pubVoir(){ closeSheet(); $("pub").classList.add("on"); const b=$("pubok"); b.disabled=false; b.textContent="J'ai lu"; pubTaille(); }
 function pubFin(){ $("pub").classList.remove("on"); store.set("pubVue", 1); }
 // partage l'image elle-même quand le téléphone sait le faire, sinon le lien
 async function pubPartager(){
