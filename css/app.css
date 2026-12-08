@@ -452,3 +452,17 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;display:flex;justify-co
 .rcj{float:right;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:#12808a;cursor:pointer}
 .hw-ent{display:flex;gap:9px;align-items:flex-start;margin:0 0 10px;font-size:13.5px;color:var(--muted)}
 .hw-ent b{color:var(--ink,inherit)}
+/* fenêtre « Fais-moi voyager » (l'affiche) : 20 px de marge sur les 4 côtés, 14 px entre chaque bloc */
+#pub{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(0,0,0,.5)}
+#pub.on{display:grid}
+#pub>div{width:100%;max-width:380px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;background:var(--panel);color:var(--ink);border-radius:16px;padding:20px;border-top:5px solid #12808a;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center}
+#pub h3{margin:0;font-size:21px}
+#pub p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
+#pub img{display:block;width:100%;height:auto;min-height:0;flex:0 1 auto;margin:0 auto;border-radius:12px;object-fit:contain}
+#pub .pubb{display:flex;gap:14px}#pub .btn{flex:1;height:46px}
+@media (prefers-reduced-motion:no-preference){
+  /* arrivée bien visible : la fenêtre gonfle, dépasse, puis se pose (plus marqué que les autres fenêtres) */
+  @keyframes pubIn{0%{opacity:0;transform:scale(.55)}55%{opacity:1;transform:scale(1.07)}75%{transform:scale(.97)}90%{transform:scale(1.015)}100%{transform:none}}
+  #pub.on{animation:voile .3s}
+  #pub.on>div{animation:pubIn .75s cubic-bezier(.3,1.4,.5,1)}
+}
