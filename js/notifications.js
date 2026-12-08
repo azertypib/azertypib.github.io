@@ -37,7 +37,7 @@ function openNotifChoix(){ sheetOpen(`<h3>Quelles notifications ?</h3>${notifTog
 // renvoie true quand c'est réglé (affichée, ou rien à demander) ; false = réessayer plus tard
 function notifDemande(){
   if(!membre() || $("ntf").classList.contains("on") || store.get("notifDemande") || !notifOk() || iosHorsAppli() || Notification.permission!=="default") return true;
-  if(!tp || cptVue || ferme || $("app").querySelector(".wel") || document.querySelector("#inst.on,#maint.on,#warn.on,.sheet.open")) return false;
+  if(!tp || cptVue || ferme || $("app").querySelector(".wel") || document.querySelector("#inst.on,#maint.on,#warn.on,#pub.on,.sheet.open")) return false;
   $("ntf").classList.add("on"); return true;
 }
 async function notifOui(){ $("ntf").classList.remove("on"); store.set("notifDemande", 1); if(await notifActiver()) openNotifChoix(); }
