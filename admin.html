@@ -106,6 +106,8 @@ function saveKey(){ const k = $("k").value.trim(); if(!k) return; localStorage.s
 function forget(){ localStorage.removeItem("adm.cle"); askKey(); }
 
 let S = null, view = null;
+async function verdictMail(id, ok){ if(!ok && !confirm("Refuser cette adresse ? Elle sera effacée et la personne devra en donner une autre.")) return;
+  try{ await rpc("admin_email", {cle:cle(), p_compte:id, p_ok:ok}); }catch{ alert("Erreur, réessaie."); } load(); }
 async function load(){
   if(!cle()) return askKey();
   if(!S) $("app").innerHTML = `<p class="note">Chargement…</p>`;
@@ -187,7 +189,7 @@ function draw(){
   const s = S, c = s.cpt || {comptes:[], jours:[], blocages:[]}, fl = fils();
   const dons = s.dons.filter(d => !String(d.kofi_id).startsWith("00000000-1111"));   // dons de test Ko-fi exclus
   const total = dons.reduce((a,d) => a + Number(d.montant||0), 0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
-  const propres = c.comptes.filter(x => x.email && x.email_ok), attente = c.comptes.filter(x => !(x.email && x.email_ok)), nl = fl.reduce((a,f) => a + nonLus(f), 0);
+  const propres = c.comptes.filter(x => x.email && x.email_ok && !x.email_attente), attente = c.comptes.filter(x => !(x.email && x.email_ok)), douteux = c.comptes.filter(x => x.email_attente), nl = fl.reduce((a,f) => a + nonLus(f), 0);
   const today = new Date().toISOString().slice(0,10), auj = (c.jours.find(j => j.jour===today)||{connexions:0}).connexions;
   const back = (t, sous, vers) => `<div class="back"><button class="sq" onclick="go(${vers?`'${vers}'`:"null"})" aria-label="Retour">‹</button><div><h1>${t}</h1>${sous?`<p>${sous}</p>`:""}</div></div>`;
   const tile = (col, ico, t, st, num, v, cls) => `<button class="tl ${cls||""}" style="--tc:${col}" onclick="go('${v}')"><span class="ico">${IC[ico]}</span><b>${t}</b><span class="st">${st}</span><span class="num">${num}</span></button>`;
@@ -198,7 +200,7 @@ function draw(){
       <div class="tiles">
         ${tile("#5aa9e6","cnx","Connexions", `${auj} aujourd'hui · ${c.comptes.filter(x=>x.created_at.slice(0,10)===today).length} nouveau${c.comptes.filter(x=>x.created_at.slice(0,10)===today).length>1?"x":""}`, c.total ?? 0, "connexions", "large")}
         ${tile("#2e86d4","chat","Discussion", `${nl ? nl+" non lu"+(nl>1?"s":"") : "tout est lu"} · ${fl.length} conv.`, nl, "messages")}
-        ${tile("#12808a","charte","Comptes confirmés", `e-mail vérifié · ${attente.length} en attente`, propres.length, "comptes")}
+        ${tile("#12808a","charte","Comptes confirmés", `${douteux.length ? douteux.length + " adresse" + (douteux.length>1?"s":"") + " à vérifier · " : ""}e-mail vérifié · ${attente.length} en attente`, propres.length, "comptes")}
         ${tile("#0d2a47","cens","Messages censurés", s.alertes.length ? "dernier le "+fmt(s.alertes[0].created_at,{day:"numeric",month:"short"}) : "aucun", s.alertes.length, "alertes", "nuit")}
         ${tile("#2fbf6a","don","Dons", total, dons.length, "dons")}
       </div>
@@ -252,6 +254,8 @@ function draw(){
           <div class="une">${mailDe(x.email, x.email_ok)}</div>
           <div class="m">${x.charte_le ? "Charte signée le "+esc(fmt(x.charte_le,{day:"numeric",month:"short"})) : "Charte pas encore signée"} · vu le ${esc(fmt(x.vu_le))}</div></div>`;
     h = back("Comptes confirmés", `${propres.length} personne${propres.length>1?"s":""} avec un compte et un e-mail vérifié`)
+      + (douteux.length ? `<h2>Adresses à vérifier (${douteux.length})</h2>` + douteux.map(x => carte(x).replace(/<\/div>$/, `<div class="row"><button class="btn sec" onclick="verdictMail(${x.id},false)">Refuser</button><button class="btn" onclick="verdictMail(${x.id},true)">Accepter</button></div></div>`)).join("")
+        + `<p class="note">Adresse au domaine inconnu ou jetable, ou au texte douteux. Tant que tu n'as pas accepté, la personne peut seulement regarder. Refuser efface l'adresse : l'appli lui en redemande une vraie.</p>` : "")
       + (propres.length ? propres.map(carte).join("") : `<p class="note">Personne pour l'instant.</p>`)
       + (attente.length ? `<h2>En attente (${attente.length}) : compte créé, e-mail pas encore vérifié</h2>` + attente.map(carte).join("") : "")
       + `<p class="note">Les comptes en attente ne sont pas supprimés : à leur prochaine ouverture de l'appli, on leur demande leur e-mail et le code reçu par mail. D'ici là, ils peuvent seulement regarder. ✓ = e-mail vérifié. Les codes des comptes sont chiffrés : personne ne peut les lire, même toi.</p>`;
