@@ -6,7 +6,7 @@
 const CPT_SYNC = ["done","annSeen","theme","view","pseudo","charteCpt","notes"];
 let cpt = store.get("cpt", null);
 let cptMail = store.get("cptMail", null);   // {email, ok, actif}
-const membre = () => !!cpt?.jeton && !!cptMail?.email && (cptMail.ok || !cptMail.actif) && !cptMail.pseudoRefuse;
+const membre = () => !!cpt?.jeton && !!cptMail?.email && (cptMail.ok || !cptMail.actif) && !cptMail.pseudoRefuse && !cptMail.attente;
 const OBS_MSG = "Mode observateur : crée un compte avec ton e-mail pour participer";                 // {ps, jeton, n (longueur du code), h (empreinte locale, hors ligne), face (id Face ID)}
 let cptVue = sessionStorage.getItem("edt.cptVue"); sessionStorage.removeItem("edt.cptVue");
 let cptPin = "", cptErr = "", cptTimer = null, cptBusy = false, cptPush = 0;
@@ -116,8 +116,10 @@ let cptCodeEnvoye = false, cptMailSaisi = "";
 // compte sans e-mail (ou e-mail pas confirmé) : on le demande ; « Plus tard » = observateur jusqu'à la prochaine ouverture
 async function cptMailMaj(){ if(!cptOuvert()) return;
   try{ const s = await rpc("compte_email", {p_jeton:cpt.jeton}); if(!s.ok) return;
-    cptMail = {id:s.id, email:s.email, ok:!!s.email_ok, actif:!!s.mail_actif, pseudoRefuse:!!s.pseudo_refuse}; store.set("cptMail", cptMail);
-    if(!membre() && !cptVue && !sessionStorage.getItem("edt.mailPlusTard")){ closeSheet(); cptGo(cptMail.pseudoRefuse ? "pseudo" : "email"); } }catch{} }
+    const refus = cptMail?.attente && !s.email;   // le créateur a refusé l'adresse
+    cptMail = {id:s.id, email:s.email, ok:!!s.email_ok, actif:!!s.mail_actif, pseudoRefuse:!!s.pseudo_refuse, attente:!!s.email_attente}; store.set("cptMail", cptMail);
+    if(!membre() && !cptMail.attente && !cptVue && (refus || !sessionStorage.getItem("edt.mailPlusTard"))){ closeSheet(); cptGo(cptMail.pseudoRefuse ? "pseudo" : "email");
+      if(refus){ cptErr = "Ton adresse e-mail a été refusée par le créateur. Donne ta vraie adresse."; cptMaj(); } } }catch{} }
 async function cptRenommer(){
   const ps = ($("cpsn")?.value || "").trim();
   if(!/^[A-Za-z0-9À-ÖØ-öø-ÿ_.-]{3,20}$/.test(ps)){ cptErr = "Pseudo : 3 à 20 caractères (lettres, chiffres, . _ -), sans espace."; return cptMaj(); }
@@ -146,7 +148,7 @@ async function cptCode(){
   if(!/^\d{6}$/.test(c)){ cptErr = "Le code fait 6 chiffres."; return cptMaj(); }
   try{ const s = await rpc("email_valider", {p_jeton:cpt.jeton, p_code:c});
     if(!s.ok){ cptErr = (MAIL_ERR[s.err] || "Erreur, réessaie.") + (s.reste>0 ? ` (${s.reste} essai${s.reste>1?"s":""} restant${s.reste>1?"s":""})` : ""); return cptMaj(); }
-    cptMail = {...cptMail, ok:true}; store.set("cptMail", cptMail); cptCodeEnvoye = false; toast("E-mail confirmé"); cptGo(null);
+    cptMail = {...cptMail, ok:true, attente:!!s.attente}; store.set("cptMail", cptMail); cptCodeEnvoye = false; toast(s.attente ? "Code bon. Le créateur doit encore valider ton adresse." : "E-mail confirmé"); cptGo(null);
   }catch{ cptErr = "Pas de connexion internet."; cptMaj(); }
 }
 function cptPlusTard(){ sessionStorage.setItem("edt.mailPlusTard", "1"); cptCodeEnvoye = false; cptGo(null); }
@@ -214,7 +216,7 @@ async function cptBloc(){
     <button class="btn" onclick="closeSheet(); store.set('sansCompte', false); cptGo('accueil')">Créer un compte ou me connecter</button></div>`;
   return `<div class="psec"><h4>Ton compte · ${esc(cpt.ps)}</h4><p>À quoi il sert :</p>
     <ul class="cptuse"><li>tes devoirs cochés, les mêmes sur tous tes appareils</li><li>les annonces que tu as déjà vues</li><li>ton année et ton TP, retrouvés en te connectant ailleurs</li><li>ton thème et ton pseudo de discussion</li></ul>
-    <p>E-mail : <b>${esc(cptMail?.email || "pas encore donné")}</b>${cptMail?.email && cptMail.actif && !cptMail.ok ? " (à confirmer)" : ""}</p>
+    <p>E-mail : <b>${esc(cptMail?.email || "pas encore donné")}</b>${cptMail?.attente ? " (en attente de validation par le créateur)" : cptMail?.email && cptMail.actif && !cptMail.ok ? " (à confirmer)" : ""}</p>
     <button class="btn" onclick="closeSheet(); sessionStorage.removeItem('edt.mailPlusTard'); cptGo('email')">${cptMail?.email ? "Changer d'e-mail" : "Ajouter mon e-mail"}</button>
     <button class="btn" onclick="if(confirm('Te déconnecter de cet appareil ?')) cptOubli('accueil')">Me déconnecter de cet appareil</button></div>`;
 }
