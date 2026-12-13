@@ -16,9 +16,9 @@ function phon(t){ let s = String(t||"").toLowerCase().normalize("NFD").replace(/
   s = s.replace(/ph/g,"f").replace(/qu/g,"k").replace(/ck/g,"k").replace(/ch/g,"X").replace(/c([aoulr])/g,"k$1").replace(/c/g,"s").replace(/q/g,"k")
        .replace(/y/g,"i").replace(/h/g,"").replace(/X/g,"ch").replace(/eau/g,"o").replace(/au/g,"o").replace(/[ae]i/g,"e");
   return s.replace(/(.)\1+/g,"$1"); }
-const VULG_RE = /(bite|bital|teub|zob|zizi|zgeg|chibr|kekete|kouil|chate|nike[rz]|niktam|ntm|fdp|^pute|putes?$|puten|salop|enkul|ankul|konar|konas|merd|batar|tapet|gouin|fiot|branl|sukmoi|susmoi|foutr|negr|niga|niger|fuk|shit|bitch|kunt|penis|vagin|porn|sodo|troudu|^pd|pd$|sex)/;
+const VULG_RE = /(bit|teub|zeub|zob|zizi|zgeg|chibr|kekete|kouil|chate|nike[rz]|niktam|ntm|fdp|^pute|putes?$|puten|salop|enkul|ankul|kul$|konar|konas|merd|batar|tapet|gouin|fiot|branl|suse|sukmoi|susmoi|foutr|negr|niga|niger|fuk|shit|dik|kunt|penis|vagin|nichon|nibar|porn|sodo|troudu|^pd|pd$|sex|nazi|itler)/;   // même liste que pseudo_vulgaire (serveur/historique/vigilance-2026-12-13.sql)
 const sonneVulgaire = t => !!t && (VULG_RE.test(phon(t)) || String(t).split(/[^\p{L}\p{N}@$]+/u).some(w => w && rude(w)));
-console.assert(sonneVulgaire("bitalhair") && sonneVulgaire("Bitalaire") && !sonneVulgaire("Nicolas") && !sonneVulgaire("Chateau") && !sonneVulgaire("Computer"), "pseudos vulgaires");
+console.assert(sonneVulgaire("bitalhair") && sonneVulgaire("Bitalaire") && sonneVulgaire("GrossBit") && sonneVulgaire("SuceMoi") && !sonneVulgaire("Nicolas") && !sonneVulgaire("Chateau") && !sonneVulgaire("Computer"), "pseudos vulgaires");
 function rude(w){
   const n = w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[013457@$]/g,c=>LEET[c]);
   return isBad(n) || isBad(n.replace(/(.)\1{2,}/g,"$1")) || isBad(n.replace(/(.)\1{2,}/g,"$1$1"));   // merdeeee, connnnard
