@@ -137,7 +137,7 @@ function chrono(){
       // l'heure de la reprise = premier cours connu de la semaine de reprise, sinon lundi 8h
       const pc = ALLEV.reduce((m,e) => e.s>=rep && (!m || e.s<m.s) ? e : m, null);
       const r = pc && pc.s - rep < 5*864e5 ? pc.s : new Date(b+"T08:00");
-      return r - n <= 7*864e5 ? {reprise:true, nom, deco:"reveil", fin:r, rep} : null;
+      return r - n <= 7*864e5 ? {reprise:true, nom, deco:"reveil", fin:r, rep} : {vac:true, nom, deco, fin:r, rep};   // vacances : la bande reste
     }
   }
   return null;   // shortcut: pas de dates après avril 2027 ; ajouter les vacances suivantes dans VACANCES
@@ -149,6 +149,7 @@ const quand = d => fmtD(d,{weekday:"long",day:"numeric",month:"short"});
 function chronoIn(){
   const c = chrono(); if(!c) return "";
   const BAR = '<div class="bars"><i></i><i></i><i></i></div>';
+  if(c.vac) return `${BAR}<div class="lbl"><b>Vacances ${c.nom}</b><small>reprise ${quand(c.fin)}</small></div><div class="t">C'est maintenant</div>`;
   if(c.reprise) return `${BAR}<div class="lbl"><b>La reprise approche</b><small>${quand(c.fin)} à ${fmtH(c.fin)}</small></div><div class="t">${reste(c.fin - new Date(), true)}</div>`;
   const dernier = sameDay(c.fin, new Date());
   return `${BAR}<div class="lbl"><b>${dernier ? "Dernier jour avant les vacances" : "Vacances "+c.nom}</b><small>${dernier ? "fin des cours à 18h" : quand(c.fin)+" à 18h"}</small></div>
@@ -174,9 +175,9 @@ function decor(k){
   ) + '</div></div>';
   return DECOR[k];
 }
-const chronoBande = () => { const c = chrono(); return c ? `<div class="chrono" id="chrono" role="timer" aria-label="${c.reprise ? "Compte à rebours jusqu'à la reprise des cours" : "Compte à rebours jusqu'aux vacances"}">${decor(c.deco)}<div class="ci" id="chronoci">${chronoIn()}</div></div>` : ""; };
+const chronoBande = () => { const c = chrono(); return c ? `<div class="chrono" id="chrono" role="timer" aria-label="${c.vac ? "Vacances en cours" : c.reprise ? "Compte à rebours jusqu'à la reprise des cours" : "Compte à rebours jusqu'aux vacances"}">${decor(c.deco)}<div class="ci" id="chronoci">${chronoIn()}</div></div>` : ""; };
 // chaque seconde : le texte du chrono (et l'encart de reprise) ; si l'état change (18h passé, reprise qui approche), on redessine tout
-const cleChrono = () => { const c = chrono(); return c ? (c.reprise ? "r" : "v") + c.nom : "-"; };
+const cleChrono = () => { const c = chrono(); return c ? (c.vac ? "c" : c.reprise ? "r" : "v") + c.nom : "-"; };
 let chronoCle = cleChrono();
 setInterval(()=>{ if(document.hidden) return; const k = cleChrono(); if(k !== chronoCle){ chronoCle = k; render(); return; }
   const b = $("chronoci"); if(b) b.innerHTML = chronoIn();
