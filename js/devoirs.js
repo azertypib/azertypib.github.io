@@ -17,14 +17,15 @@ async function addHw(ev, texte){
   if(!canWrite()) return;
   // le devoir va au public du cours selon GPU : S1 = promo, S1A = groupe de TD, S1TP1 = TP seul
   const who = audiences().includes(ev.group) ? ev.group : tp;
-  const body={tp:who, ckey:ev.key, code:ev.code, due:ev.start, texte:clean(texte,"devoir")};
+  const tx = clean(texte,"devoir"); if(tx===null) return;   // censuré : rien n'est envoyé
+  const body={tp:who, ckey:ev.key, code:ev.code, due:ev.start, texte:tx};
   const r = await fetch(`${SUPA_URL}/rest/v1/devoirs`, {method:"POST", headers:hdr({Prefer:"return=representation"}), body:JSON.stringify(body)});
   if(!r.ok){ toast("Erreur : devoir non enregistré"); return; }
   toast("Devoir ajouté pour "+audLabel(who)); await loadHw();
 }
 async function patchHw(id, fields, msg){
   if(!canWrite()) return;
-  if(fields.texte) fields.texte = clean(fields.texte, "devoir modifié");
+  if(fields.texte){ fields.texte = clean(fields.texte, "devoir modifié"); if(fields.texte===null) return; }
   const r = await fetch(`${SUPA_URL}/rest/v1/devoirs?id=eq.${id}`, {method:"PATCH", headers:hdr(), body:JSON.stringify({...fields, updated_at:new Date().toISOString()})});
   if(!r.ok){ toast("Erreur : modification non enregistrée"); return; }
   if(msg) toast(msg); await loadHw();
