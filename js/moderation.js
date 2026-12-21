@@ -32,15 +32,17 @@ function linkOk(l){
 }
 function clean(s, lieu){
   if(!s) return s; let rudeW = false, link = false;
-  const out = s.replace(LINK, l => linkOk(l) ? l : (link=true, "[lien retiré]"))
+  const crea = typeof estCreateur === "function" && estCreateur();   // le créateur peut partager tous les liens
+  const out = s.replace(LINK, l => crea || linkOk(l) ? l : (link=true, "[lien retiré]"))
                .replace(/[\p{L}\p{N}@$]+/gu, w => rude(w) ? (rudeW=true, "*".repeat(w.length)) : w);
   if(rudeW || link){
-    $("warnp").textContent = (rudeW && link ? "Ton message contenait des mots vulgaires et un lien sans rapport avec l'IUT ou le bâtiment : ils ont été retirés."
-      : rudeW ? "Ton message contenait des mots vulgaires ou insultants : ils ont été remplacés par des étoiles. Arrête ça tout de suite, ce n'est pas bien."
-      : "Ton message contenait un lien sans rapport avec l'IUT ou le bâtiment : il a été retiré.")
+    $("warnp").textContent = "Ton message n'a pas été envoyé : " + (rudeW && link ? "il contient des mots vulgaires et un lien sans rapport avec l'IUT ou le bâtiment."
+      : rudeW ? "il contient des mots vulgaires ou insultants. Arrête ça tout de suite, ce n'est pas bien."
+      : "il contient un lien sans rapport avec l'IUT ou le bâtiment.")
       + " Reste vigilant : cette appli sert aux cours et aux devoirs, elle appartient aux étudiants.";
     $("warn").classList.add("on"); setTimeout(()=>$("warn").querySelector("button").focus(),50);
     if(lieu) report(lieu, s);
+    return null;   // message censuré : rien n'est envoyé (pas d'annonce vide pour tout le monde)
   }
   return out;
 }
@@ -63,5 +65,5 @@ function report(lieu, texte){
   fetch(`${SUPA_URL}/rest/v1/alertes`, {method:"POST", headers:hdr({Prefer:"return=minimal"}),
     body:JSON.stringify({device:DEV, tp:tp||null, pseudo:store.get("pseudo","")||null, lieu, texte:texte.slice(0,2000)})}).catch(()=>{});
 }
-console.assert(clean("TP béton, cône d'Abrams, batardeau, salopette, niquel")==="TP béton, cône d'Abrams, batardeau, salopette, niquel" && clean("t'es un c0nnard, merdeee")==="t'es un *******, *******", "filtre mots vulgaires");
+console.assert(clean("TP béton, cône d'Abrams, batardeau, salopette, niquel")==="TP béton, cône d'Abrams, batardeau, salopette, niquel" && clean("t'es un c0nnard, merdeee")===null, "filtre mots vulgaires");
 $("warn").classList.remove("on");
