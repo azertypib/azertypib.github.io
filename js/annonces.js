@@ -114,6 +114,7 @@ async function annReq(method, query, body){
 async function saveAnn(id){
   if(!canWrite()) return;
   const jour = $("anndate").value || null, t = clean($("anntx").value.trim(), "annonce");
+  if(t===null) return;   // censurée : rien n'est envoyé
   if(!annWho){ toast("Choisis à qui s'adresse l'annonce"); return; }
   if(!t){ toast("Écris l'information"); return; }
   if(jour && jour < ymd(new Date())){ toast("Choisis aujourd'hui ou plus tard"); return; }
